@@ -1,0 +1,33 @@
+{
+  "name": "voltik",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Voltik - tek parmakla oynanan neon yörünge atlama oyunu",
+  "scripts": {
+    "dev": "vite --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && vite build",
+    "build:release": "node scripts/check-release-env.mjs && npm run build",
+    "android:sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
