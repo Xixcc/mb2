@@ -33,6 +33,17 @@ describe('mesai', () => {
     }
   });
 
+  it('denge: orta hızda oyuncu son günleri de geçer, ilk gün boş geçmez', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const late = createShift(20, seed);
+      play(late, 0.8);
+      expect(late.won).toBe(true);
+      const first = createShift(1, seed);
+      play(first, 0.8);
+      expect(first.time).toBeGreaterThan(18);
+    }
+  });
+
   it('çok yavaş oyuncu kaybeder; bir kez ikinci şans', () => {
     const s = createShift(8, 1);
     play(s, 6);

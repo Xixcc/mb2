@@ -1,23 +1,23 @@
 /** Oyun dengesi tek yerde. Test penceresi bu değerleri canlı değiştirir. */
 export const TUNING = {
-  patienceStart: 18,
-  patienceMin: 8,
-  patiencePerDay: 0.6,
-  patiencePerItem: 1.4,
+  patienceStart: 15,
+  patienceMin: 12.5,
+  patiencePerDay: 0.3,
+  patiencePerItem: 2,
   /** Sabrın bu oranı kaldıysa "jet servis". */
   fastRatio: 0.55,
   feverCombo: 5,
   feverDuration: 8,
   feverPatienceDrain: 0.4,
-  arrivalDelay: 1.1,
+  arrivalDelay: 0.5,
   slots: 3,
   hearts: 3,
-  grillFromDay: 3,
+  grillFromDay: 2,
   grillShare: 0.4,
   grillSlots: 2,
   grillTime: 3,
   /** Piştikten sonra yanmadan önceki süre. */
-  grillWindow: 4.5,
+  grillWindow: 7,
   grillBonus: 1.4,
 };
 
@@ -52,9 +52,9 @@ export interface DayPlan {
 export function dayPlan(day: number): DayPlan {
   return {
     ingredients: INGREDIENTS.filter((i) => UNLOCK_DAY[i] <= day),
-    customers: Math.min(18, 5 + day) + (dayEvent(day) === 'mac' ? 3 : 0),
-    minItems: day < 3 ? 1 : 2,
-    maxItems: Math.min(6, 2 + Math.floor(day / 2)),
+    customers: Math.min(14, 8 + Math.floor(day / 2)) + (dayEvent(day) === 'mac' ? 2 : 0),
+    minItems: 2,
+    maxItems: Math.min(5, 3 + Math.floor(day / 5)),
     patience: Math.max(TUNING.patienceMin, TUNING.patienceStart - (day - 1) * TUNING.patiencePerDay),
   };
 }

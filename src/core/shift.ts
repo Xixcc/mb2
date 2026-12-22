@@ -94,7 +94,7 @@ export function createShift(day: number, seed: number, perks: Perks = NO_PERKS, 
     perks,
     time: 0,
     slots: Array.from({ length: TUNING.slots }, () => null),
-    delays: Array.from({ length: TUNING.slots }, (_, i) => 0.3 + i * 1.6),
+    delays: Array.from({ length: TUNING.slots }, (_, i) => 0.2 + i * 0.6),
     remaining: endless ? Infinity : dayPlan(day).customers,
     nextId: 1,
     build: {},
@@ -322,7 +322,8 @@ export function step(shift: Shift, dt: number): ShiftEvent[] {
           finish(shift, false, events);
         } else free(shift, slot, events);
       }
-    } else if (shift.remaining > 0 && (shift.delays[slot] -= dt) <= 0) {
+    } else if (shift.remaining > 0 && ((shift.delays[slot] -= dt) <= 0 || shift.slots.every((x) => !x))) {
+      // Tezgâh boş kalmasın: kimse yoksa sıradaki hemen gelir.
       shift.remaining--;
       shift.slots[slot] = makeCustomer(shift, dayPlan(shift.day));
       events.push({ type: 'arrive', slot });
