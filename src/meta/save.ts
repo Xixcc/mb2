@@ -70,11 +70,15 @@ export function parseSave(raw: string | null): SaveData {
 
 const KEY = 'yumak.save';
 
+/** Depolama engelliyse (gizli sekme, kum havuzu) oyun yine de açılmalı. */
 export async function loadSave(): Promise<SaveData> {
-  const { value } = await Preferences.get({ key: KEY });
-  return parseSave(value);
+  try {
+    return parseSave((await Preferences.get({ key: KEY })).value);
+  } catch {
+    return defaultSave();
+  }
 }
 
 export function writeSave(save: SaveData): Promise<void> {
-  return Preferences.set({ key: KEY, value: JSON.stringify(save) });
+  return Preferences.set({ key: KEY, value: JSON.stringify(save) }).catch(() => {});
 }

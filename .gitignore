@@ -18,3 +18,4 @@ keystore.properties
 google-services.json
 GoogleService-Info.plist
 service-account*.json
+dist-playtest/

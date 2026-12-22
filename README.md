@@ -14,6 +14,8 @@ npm run dev        # tarayıcıda; telefonun aynı ağdaysa verilen adresle aç�
 npm test
 ```
 
+`npm run build:playtest` yandaki TEST paneliyle (hız/zorluk ayarı, oda atlama, bot) bir test sayfası üretir (`dist-playtest/`).
+
 Geliştirme sunucusunda reklam ve satın almalar **sahtedir**. `?autoplay` eklersen bot oynar (tanıtım videosu kaydı için).
 
 ## Android

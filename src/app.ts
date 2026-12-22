@@ -55,6 +55,7 @@ export class Game {
   private result = { newBest: false, reward: 0, doubled: false };
   private hud: HTMLElement;
   private autoplay = import.meta.env.DEV && new URLSearchParams(location.search).has('autoplay');
+  private timeScale = 1;
   private autoWait = 0;
 
   constructor(
@@ -101,6 +102,24 @@ export class Game {
     requestAnimationFrame(this.frame);
   }
 
+  /** Yalnızca test sayfasının (--mode playtest) kullandığı kapı. */
+  testApi() {
+    return {
+      world: () => this.world,
+      save: this.save,
+      setAutoplay: (on: boolean) => (this.autoplay = on),
+      setTimeScale: (scale: number) => (this.timeScale = scale),
+      /** Menü/sayfa açıksa yeniden çizer ve kaydeder. */
+      refresh: () => {
+        this.persist();
+        if (this.screen !== 'playing') this.show(this.screen);
+      },
+      startIfMenu: () => {
+        if (this.screen !== 'playing') this.retry();
+      },
+    };
+  }
+
   private press(): void {
     this.feedback.unlock();
     if (this.busy) return;
@@ -126,7 +145,7 @@ export class Game {
     this.last = now;
 
     if (this.screen === 'playing' || this.screen === 'menu') {
-      this.accumulator += dt;
+      this.accumulator += dt * this.timeScale;
       while (this.accumulator >= CONFIG.step) {
         this.accumulator -= CONFIG.step;
         if (this.autoplay && this.screen === 'playing' && this.world.phase === 'orbit') {

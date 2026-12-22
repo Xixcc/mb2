@@ -12,7 +12,14 @@ async function boot(): Promise<void> {
   const ads = createAds();
   // Onay formu / SDK açılışı oyunu bekletmesin.
   void ads.init();
-  new Game(document.getElementById('game') as HTMLCanvasElement, document.getElementById('ui')!, save, ads, createStore());
+  const game = new Game(
+    document.getElementById('game') as HTMLCanvasElement,
+    document.getElementById('ui')!,
+    save,
+    ads,
+    createStore(),
+  );
+  if (import.meta.env.MODE === 'playtest') (await import('./playtest/panel')).mountPanel(game);
 }
 
 void boot();

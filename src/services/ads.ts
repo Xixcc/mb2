@@ -86,16 +86,19 @@ class AdMobAds implements Ads {
   }
 }
 
+/** Sahte reklam yalnızca geliştirme sunucusunda ve test sayfasında. */
+const SIMULATE = import.meta.env.DEV || import.meta.env.MODE === 'playtest';
+
 /** Tarayıcıda geliştirme için sahte reklam. Yayın derlemesinde asla ödül vermez. */
 class WebAds implements Ads {
   async init(): Promise<void> {}
   async showRewarded(): Promise<boolean> {
-    if (!import.meta.env.DEV) return false;
+    if (!SIMULATE) return false;
     await fakeAd('TEST ÖDÜLLÜ REKLAM');
     return true;
   }
   async showInterstitial(): Promise<void> {
-    if (import.meta.env.DEV) await fakeAd('TEST GEÇİŞ REKLAMI');
+    if (SIMULATE) await fakeAd('TEST GEÇİŞ REKLAMI');
   }
   privacyOptionsRequired(): boolean {
     return false;

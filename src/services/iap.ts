@@ -23,9 +23,9 @@ export interface Store {
 
 /**
  * Gerçek satın alma henüz bağlı değil (docs/MONETIZATION.md, "Uygulama içi satın alma").
- * Simülasyon yalnızca geliştirme sunucusunda çalışır; yayın derlemesinde hiçbir şey verilmez.
+ * Simülasyon yalnızca geliştirme sunucusunda ve test sayfasında çalışır; yayın derlemesinde hiçbir şey verilmez.
  */
 export function createStore(): Store {
-  if (import.meta.env.DEV) return { available: true, purchase: async () => true };
+  if (import.meta.env.DEV || import.meta.env.MODE === 'playtest') return { available: true, purchase: async () => true };
   return { available: false, purchase: async () => false };
 }
