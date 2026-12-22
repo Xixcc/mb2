@@ -147,6 +147,8 @@ function makeCustomer(shift: Shift, plan: DayPlan): Customer {
   }
 
   let patience = (plan.patience + itemCount(order) * TUNING.patiencePerItem) * (1 + shift.perks.patienceBonus);
+  // Gece mesaisi hiç durmadan sertleşir, yoksa iyi oyuncu için bitmez.
+  if (shift.endless) patience *= Math.max(0.3, 1 - shift.served * 0.008);
   if (kind === 'rush') patience *= match ? 0.75 : 0.65;
   const face: Face = kind === 'cat' ? 'kedi' : FACES[Math.floor(nextRandom(shift) * FACES.length)];
   let grill = false;

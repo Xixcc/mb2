@@ -54,7 +54,7 @@ Sanal oyuncuyla ölçülen kazanma oranı (dokunuşlar arası süreye göre):
 | 8-12 | %100 | %80-95 |
 | 15+ | %100 | ~%80 |
 
-Müşteri sayısı 14'te, sipariş boyu 5 malzemede, sabır tabanı 12,5 sn'de sabitlenir.
+Müşteri sayısı 14'te, sipariş boyu 5 malzemede, sabır tabanı 12,5 sn'de sabitlenir. Gece Mesaisi'nde ise her serviste sabır biraz daha kısalır.
 
 ## Henüz ölçülmeyenler
 Sanal oyuncu siparişi okumak için zaman harcamaz ve yanlış dokunmaz; gerçek insan için oranlar daha düşük çıkar. Oynatarak doğrulanmalı.

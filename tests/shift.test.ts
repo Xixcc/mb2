@@ -82,6 +82,8 @@ describe('mesai', () => {
   it('gece mesaisi sonunda biter ve zorlaşır', () => {
     const s = createShift(1, 9, NO_PERKS, true);
     play(s, 0.7, 3000);
+    expect(s.served).toBeGreaterThan(20);
+    expect(s.time).toBeLessThan(600);
     expect(s.over).toBe(true);
     expect(s.day).toBeGreaterThan(3);
     expect(s.hearts).toBe(0);
