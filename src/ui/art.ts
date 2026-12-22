@@ -117,6 +117,9 @@ export function spit(): SVGElement {
 }
 
 const ICONS = {
+  flame: `<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-3 0-6 2-10z" fill="#ff7a1a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12c2 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z" fill="#ffd44d"/>`,
+  tea: `<path d="M7 4h10c0 4-3 5-3 8s3 3 2 8H8c-1-5 2-5 2-8s-3-4-3-8z" fill="#e8613a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 4h10M4 21h16" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
+  helper: `<circle cx="12" cy="13" r="8" fill="#f4bd92" stroke="${INK}" stroke-width="1.8"/><path d="M5 10q1-7 7-7t7 7z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 13v1M15 13v1M9 17q3 2 6 0" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
   coin: `<circle cx="12" cy="12" r="9.5" fill="#ffce3a" stroke="${INK}" stroke-width="2"/><path d="M10 6v12q6 0 7-6M7 11l7-3M7 14.500l7-3" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
   heart: `<path d="M12 21C4 15 2 11 3 7.5 4.5 3 10 3 12 7c2-4 7.5-4 9 .5 1 3.5-1 7.5-9 13.500z" fill="#ff4d6d" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
   star: `<path d="M12 2l3 6.5 7 .8-5 4.8 1.4 7L12 17.6 5.6 21l1.4-7-5-4.8 7-.8z" fill="#ffce3a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,

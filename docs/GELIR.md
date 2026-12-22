@@ -8,6 +8,7 @@ Rakamlar ve kurallar Aralık 2026 itibarıyladır; uygulamadan önce resmi kayna
 Oyuncu kendi ister, o yüzden en yüksek kazanç ve en az kayıp.
 - Gün kaybedilince "İkinci şans" (mesai başına bir kez)
 - Sonuç ekranında "Kazancı 2x yap"
+- Dükkânda "+2 ikram" (çay / çırak)
 - Eklenebilir: günlük hediyeyi 2x, mağazada "reklam izle, 50 jeton al" (günde sınırlı)
 
 ### 2. Geçiş reklamı — kodda hazır

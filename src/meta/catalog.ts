@@ -1,4 +1,4 @@
-import type { Perks } from '../core/shift';
+import type { Booster, Perks } from '../core/shift';
 import type { TextKey } from './i18n';
 
 export interface Upgrade {
@@ -44,3 +44,8 @@ export const AWNINGS: readonly Awning[] = [
 ];
 
 export const awningById = (id: string): Awning => AWNINGS.find((x) => x.id === id) ?? AWNINGS[0];
+
+export const BOOSTERS: readonly { id: Booster; name: TextKey; desc: TextKey; price: number }[] = [
+  { id: 'cay', name: 'bCay', desc: 'bCayD', price: 60 },
+  { id: 'cirak', name: 'bCirak', desc: 'bCirakD', price: 120 },
+];

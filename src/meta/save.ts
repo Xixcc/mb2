@@ -17,6 +17,7 @@ export interface SaveData {
   nightToday: number;
   shifts: number;
   upgrades: Record<string, number>;
+  boosters: Record<string, number>;
   owned: string[];
   awning: string;
   removeAds: boolean;
@@ -39,6 +40,7 @@ export function defaultSave(): SaveData {
     nightToday: 0,
     shifts: 0,
     upgrades: {},
+    boosters: { cay: 2, cirak: 1 },
     owned: ['kirmizi'],
     awning: 'kirmizi',
     removeAds: false,

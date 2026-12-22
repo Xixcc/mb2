@@ -93,4 +93,13 @@ export class Feedback {
     [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'sawtooth', 0.07, 1, i * 0.07));
     this.buzz(ImpactStyle.Heavy, 40);
   }
+
+  sizzle(): void {
+    for (let i = 0; i < 6; i++) this.tone(2400 + Math.random() * 1600, 0.05, 'sawtooth', 0.025, 0.6, i * 0.03);
+  }
+
+  ding(): void {
+    this.tone(1568, 0.35, 'sine', 0.18);
+    this.tone(2093, 0.4, 'sine', 0.1, 1, 0.08);
+  }
 }

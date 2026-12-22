@@ -1,27 +1,33 @@
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { botMove } from './core/bot';
-import { INGREDIENTS, dayPlan, unlockDay, type Ingredient } from './core/config';
+import { INGREDIENTS, TUNING, dayEvent, dayPlan, unlockDay, type DayEvent, type Ingredient } from './core/config';
 import { seedFromString } from './core/rng';
 import {
   addItem,
   createShift,
+  grillState,
   itemCount,
   matchingSlot,
   revive,
   serve,
   stars,
   step,
+  tapGrill,
   trash,
+  useBooster,
+  type Booster,
   type Customer,
   type Shift,
   type ShiftEvent,
 } from './core/shift';
-import { AWNINGS, UPGRADES, awningById, perksFor } from './meta/catalog';
+import { AWNINGS, BOOSTERS, UPGRADES, awningById, perksFor } from './meta/catalog';
 import { t, type TextKey } from './meta/i18n';
 import {
   GIFT_REWARDS,
+  addBooster,
   applyShift,
+  buyBooster,
   buyOrSelectAwning,
   buyUpgrade,
   claimGift,
@@ -37,6 +43,8 @@ import { Feedback } from './services/feedback';
 import { grantProduct, type ProductId, type Store } from './services/iap';
 import { food, icon, person, spit, type Mood } from './ui/art';
 import { h } from './ui/dom';
+
+const EVENT_TEXT: Record<DayEvent, [TextKey, TextKey]> = { mac: ['eMac', 'eMacD'], teftis: ['eTeftis', 'eTeftisD'] };
 
 type Screen = 'home' | 'play' | 'pause' | 'revive' | 'end' | 'shop' | 'missions' | 'gift' | 'settings';
 
@@ -65,6 +73,8 @@ interface Stage {
   bread: HTMLElement;
   spit: Element;
   serve: HTMLElement;
+  grills: { button: HTMLElement; fill: HTMLElement; content: HTMLElement; filled: boolean }[];
+  boosters: Record<Booster, HTMLElement>;
   buttons: Map<Ingredient, HTMLElement>;
 }
 
@@ -136,6 +146,9 @@ export class Game {
     this.watchedRewarded = false;
     this.stage = null;
     this.show('play');
+    const event = night ? null : dayEvent(this.save.day);
+    if (event) this.banner(t(EVENT_TEXT[event][0]), 'fever');
+    else if (!night && this.save.day === TUNING.grillFromDay) this.toast(t('grillNew'));
   }
 
   private frame = (now: number): void => {
@@ -176,7 +189,8 @@ export class Game {
           this.float(seat.root, `+${e.pay}`, 'gold');
           this.leaving(seat, e.customer, 'happy');
         }
-        if (e.fast) this.banner(t('fast') + (e.combo > 1 ? ` x${e.combo}` : ''), 'good');
+        if (e.crispy) this.banner(t('crispy'), 'good');
+        else if (e.fast) this.banner(t('fast') + (e.combo > 1 ? ` x${e.combo}` : ''), 'good');
         this.pulse(stage?.bread, 'fly');
         this.drawBread();
       } else if (e.type === 'wrong') {
@@ -190,7 +204,20 @@ export class Game {
         if (seat) this.leaving(seat, e.customer, 'angry');
         this.banner(t('left'), 'bad');
         this.pulse(this.root, 'shake');
-      } else if (e.type === 'fever') {
+      } else if (e.type === 'grill') {
+        this.feedback.sizzle();
+        this.drawBread();
+      } else if (e.type === 'ready') this.feedback.ding();
+      else if (e.type === 'burnt') {
+        this.feedback.wrong();
+        this.banner(t('burnt'), 'bad');
+      } else if (e.type === 'raw') this.banner(t('rawWait'), 'good');
+      else if (e.type === 'wasted') {
+        this.feedback.trash();
+        this.banner(t('wasted'), 'bad');
+      } else if (e.type === 'full') this.banner(t('grillFull'), 'bad');
+      else if (e.type === 'boost') this.feedback.ding();
+      else if (e.type === 'fever') {
         this.feedback.fever();
         this.banner(t('fever'), 'fever');
       } else if (e.type === 'end') {
@@ -300,7 +327,29 @@ export class Game {
     stripes.style.setProperty('--a', awning.a);
     stripes.style.setProperty('--b', awning.b);
 
-    this.stage = { seats, coins, hearts, left, banner, bread, spit: spitArt, serve: serveButton, buttons };
+    const hasGrill = s.endless || s.day >= TUNING.grillFromDay;
+    const grills = (hasGrill ? s.grill : []).map((_, i) => {
+      const fill = h('i');
+      const content = h('div', { class: 'grill-food' });
+      const button = this.tapButton('grill', () => this.act((x) => tapGrill(x, i)));
+      button.append(content, h('div', { class: 'meter' }, fill));
+      return { button, fill, content, filled: true };
+    });
+    const booster = (id: Booster, name: 'tea' | 'helper') => {
+      const b = this.tapButton(`boost ${id}`, () => {
+        if ((this.save.boosters[id] ?? 0) <= 0 || !this.shift) return;
+        const events = useBooster(this.shift, id);
+        if (!events.length) return;
+        addBooster(this.save, id, -1);
+        this.persist();
+        this.handle(events);
+      });
+      b.append(icon(name), h('b', {}));
+      return b;
+    };
+    const boosters = { cay: booster('cay', 'tea'), cirak: booster('cirak', 'helper') };
+
+    this.stage = { grills, boosters, seats, coins, hearts, left, banner, bread, spit: spitArt, serve: serveButton, buttons };
     const view = h(
       'div',
       { class: 'play' },
@@ -308,6 +357,7 @@ export class Game {
       stripes,
       h('div', { class: 'street' }, ...seats.map((x) => x.root), banner),
       h('div', { class: 'counter' }, spitButton, bread, bin),
+      h('div', { class: 'extras' }, ...grills.map((g) => g.button), boosters.cay, boosters.cirak),
       pad,
       serveButton,
     );
@@ -359,6 +409,7 @@ export class Game {
       order,
       h('div', { class: 'meter' }, bar),
       portrait,
+      c.grill ? h('span', { class: 'flame' }, icon('flame') as unknown as HTMLElement) : null,
       tag ? h('em', {}, tag) : null,
     );
     seat.root.replaceChildren(card);
@@ -395,6 +446,11 @@ export class Game {
     const match = matchingSlot(s);
     stage.seats.forEach((seat, i) => seat.root.classList.toggle('match', i === match));
     stage.serve.classList.toggle('ready', match >= 0);
+    const toGrill = match >= 0 && s.slots[match]!.grill;
+    stage.serve.classList.toggle('grilling', toGrill);
+    const label = t(toGrill ? 'toGrill' : 'serve');
+    if (stage.serve.textContent !== label) stage.serve.textContent = label;
+    this.updateExtras(s);
     this.hint(s, match);
 
     const set = (el: HTMLElement, text: string) => {
@@ -413,6 +469,35 @@ export class Game {
       );
     }
     this.root.classList.toggle('fever', s.feverLeft > 0);
+  }
+
+  private updateExtras(s: Shift): void {
+    const stage = this.stage!;
+    stage.grills.forEach((view, i) => {
+      const wrap = s.grill[i];
+      if (view.filled !== Boolean(wrap)) {
+        view.filled = Boolean(wrap);
+        if (!wrap) view.content.replaceChildren(icon('flame'), h('span', {}, t('grill')));
+        else {
+          const items = INGREDIENTS.filter((item) => wrap.order[item]).slice(0, 4);
+          view.content.replaceChildren(...items.map((item) => food(item)));
+        }
+      }
+      const state = wrap ? grillState(wrap) : 'empty';
+      view.button.dataset.state = state;
+      const ratio = !wrap
+        ? 0
+        : state === 'raw'
+          ? wrap.t / TUNING.grillTime
+          : Math.max(0, 1 - (wrap.t - TUNING.grillTime) / TUNING.grillWindow);
+      view.fill.style.width = `${ratio * 100}%`;
+    });
+    for (const id of ['cay', 'cirak'] as const) {
+      const count = this.save.boosters[id] ?? 0;
+      const el = stage.boosters[id];
+      el.lastElementChild!.textContent = String(count);
+      el.classList.toggle('empty', count <= 0);
+    }
   }
 
   /** İlk gün öğretici: sıradaki düğme zıplar, yazı okutmadan öğretir. */
@@ -524,7 +609,8 @@ export class Game {
         stripes.style.setProperty('--a', awning.a);
         stripes.style.setProperty('--b', awning.b);
         const open = this.button(t('openShop'), () => this.start(false), 'green huge');
-        open.append(h('small', {}, t('dayN', save.day)));
+        const event = dayEvent(save.day);
+        open.append(h('small', {}, event ? `${t('dayN', save.day)} · ${t(EVENT_TEXT[event][0])}` : t('dayN', save.day)));
         const unlocked = save.day > 3;
         const night = this.button(
           unlocked
@@ -549,6 +635,7 @@ export class Game {
           h(
             'div',
             { class: 'bottom' },
+            event ? h('p', { class: 'event' }, t(EVENT_TEXT[event][1])) : null,
             open,
             night,
             h(
@@ -723,8 +810,38 @@ export class Game {
             bought || !this.store.available,
           );
         });
+        const treats = BOOSTERS.map((b) => {
+          const buy = this.button(
+            String(b.price),
+            () => {
+              if (buyBooster(save, b.id)) refresh();
+            },
+            'green small',
+            save.coins < b.price,
+          );
+          buy.prepend(icon('coin'));
+          const ad = this.button(
+            t('freeAd'),
+            () =>
+              void this.exclusive(async () => {
+                if (await this.watchRewarded()) {
+                  addBooster(save, b.id, 2);
+                  refresh();
+                }
+              }),
+            'orange small',
+          );
+          return h(
+            'div',
+            { class: 'row' },
+            h('div', {}, h('b', {}, `${t(b.name)} (${save.boosters[b.id] ?? 0})`), h('small', {}, t(b.desc))),
+            h('div', { class: 'stack' }, buy, ad),
+          );
+        });
         return panel(
           'dukkan',
+          h('h3', {}, t('boosters')),
+          ...treats,
           h('h3', {}, t('upgrades')),
           ...upgrades,
           h('h3', {}, t('awnings')),

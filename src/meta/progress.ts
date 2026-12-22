@@ -1,5 +1,5 @@
 import type { Mission, SaveData } from './save';
-import { AWNINGS, UPGRADES } from './catalog';
+import { AWNINGS, BOOSTERS, UPGRADES } from './catalog';
 
 export interface ShiftSummary {
   earned: number;
@@ -83,6 +83,18 @@ export function buyUpgrade(save: SaveData, id: string): boolean {
   save.coins -= price;
   save.upgrades = { ...save.upgrades, [id]: level + 1 };
   return true;
+}
+
+export function buyBooster(save: SaveData, id: string): boolean {
+  const booster = BOOSTERS.find((b) => b.id === id);
+  if (!booster || save.coins < booster.price) return false;
+  save.coins -= booster.price;
+  addBooster(save, booster.id, 1);
+  return true;
+}
+
+export function addBooster(save: SaveData, id: string, amount: number): void {
+  save.boosters = { ...save.boosters, [id]: (save.boosters[id] ?? 0) + amount };
 }
 
 export function buyOrSelectAwning(save: SaveData, id: string): boolean {

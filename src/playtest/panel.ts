@@ -40,6 +40,8 @@ export function mountPanel(game: Game): void {
       'Hızlı işlemler',
       button('Sonraki güne atla', () => setDay(api.save.day + 1)),
       button('8. güne atla (tüm malzeme)', () => setDay(8)),
+      button('Maç Çıkışı günü (10)', () => setDay(10)),
+      button('Teftiş günü (12)', () => setDay(12)),
       button('+1000 jeton', () => {
         api.save.coins += 1000;
         api.refresh();
@@ -74,6 +76,8 @@ export function mountPanel(game: Game): void {
       slider('Eklenen süre / malzeme', 'patiencePerItem', 0, 4, 0.2),
       slider('Yeni müşteri gecikmesi', 'arrivalDelay', 0.2, 3, 0.1),
       slider('Usta modu için seri', 'feverCombo', 2, 10, 1),
+      slider('Izgara pişme süresi', 'grillTime', 1, 8, 0.5),
+      slider('Yanmadan önceki süre', 'grillWindow', 1, 10, 0.5),
       h('p', {}, 'Sabır ayarları yeni gelen müşteride geçerli olur. Beğendiğin değerleri bana yaz.'),
     ),
     h('p', {}, 'Reklam ve satın alma burada sahtedir; para çekilmez.'),

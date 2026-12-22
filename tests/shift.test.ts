@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { botMove } from '../src/core/bot';
-import { TUNING, dayPlan } from '../src/core/config';
-import { NO_PERKS, addItem, createShift, itemCount, revive, serve, stars, step, type Shift } from '../src/core/shift';
+import { TUNING, dayEvent, dayPlan } from '../src/core/config';
+import {
+  NO_PERKS, addItem, createShift, grillState, itemCount, revive, serve, stars, step, tapGrill, useBooster,
+  type Shift,
+} from '../src/core/shift';
 
 /** `pace` saniyede bir dokunan bot. */
 function play(shift: Shift, pace: number, maxSeconds = 600): void {
@@ -21,7 +24,7 @@ function waitForCustomer(shift: Shift): void {
 }
 
 describe('mesai', () => {
-  it.each([1, 2, 3, 5, 8, 12, 20])('gün %i insan hızında geçilebilir', (day) => {
+  it.each([1, 2, 3, 4, 5, 7, 8, 10, 12, 15, 17, 20, 25])('gün %i insan hızında geçilebilir', (day) => {
     for (const seed of [1, 2, 3, 4]) {
       const s = createShift(day, seed);
       play(s, 0.5);
@@ -72,5 +75,60 @@ describe('mesai', () => {
     expect(s.day).toBeGreaterThan(3);
     expect(s.hearts).toBe(0);
     expect(TUNING.hearts).toBe(3);
+  });
+});
+
+/** 3. günün ilk (garanti ızgaralı) müşterisinin siparişini tezgâhta hazırlar. */
+function grillOrder(): Shift {
+  const s = createShift(3, 11);
+  waitForCustomer(s);
+  const c = s.slots.find(Boolean)!;
+  for (const [item, n] of Object.entries(c.order)) for (let i = 0; i < n!; i++) addItem(s, item as 'et');
+  return s;
+}
+
+function wait(s: Shift, seconds: number): void {
+  for (let t = 0; t < seconds; t += 0.05) step(s, 0.05);
+}
+
+describe('ızgara', () => {
+  it('çiğ alınamaz, zamanında alınınca çıtır servis', () => {
+    const s = grillOrder();
+    expect(serve(s)[0].type).toBe('grill');
+    expect(tapGrill(s, 0)[0].type).toBe('raw');
+    wait(s, TUNING.grillTime + 0.2);
+    expect(tapGrill(s, 0)[0]).toMatchObject({ type: 'served', crispy: true });
+    expect(s.grill[0]).toBeNull();
+  });
+
+  it('geç kalınırsa yanar ve çöpe gider', () => {
+    const s = grillOrder();
+    serve(s);
+    wait(s, TUNING.grillTime + TUNING.grillWindow + 0.2);
+    expect(grillState(s.grill[0]!)).toBe('burnt');
+    expect(tapGrill(s, 0)[0].type).toBe('wasted');
+    expect(s.served).toBe(0);
+  });
+});
+
+describe('ikram ve özel gün', () => {
+  it('çay sabrı doldurur, çırak servis yapar', () => {
+    const s = createShift(1, 3);
+    expect(useBooster(s, 'cay')).toEqual([]);
+    waitForCustomer(s);
+    wait(s, 5);
+    useBooster(s, 'cay');
+    for (const c of s.slots) if (c) expect(c.patience).toBe(c.maxPatience);
+    useBooster(s, 'cirak');
+    expect(s.served).toBe(1);
+  });
+
+  it('teftiş gününde yanlış sipariş can götürür', () => {
+    expect(dayEvent(5)).toBe('mac');
+    expect(dayEvent(7)).toBe('teftis');
+    const s = createShift(7, 1);
+    for (let i = 0; i < 3; i++) addItem(s, 'et');
+    serve(s);
+    expect(s.hearts).toBe(s.maxHearts - 1);
   });
 });

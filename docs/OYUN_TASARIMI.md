@@ -21,11 +21,23 @@ Oyundaki bütün düğmeler ekranın alt yarısında; "Sar ve ver" en altta ve e
 - Art arda 5 jet servis: **usta modu** (8 sn, kazanç 2x, sabır yavaş azalır).
 - Müşteri sabrı biterse bir can gider.
 
+### Izgara (3. günden itibaren)
+Ateş işaretli müşteri dürümü kızarmış ister. Ana düğme "Izgaraya at" olur; 2 göz var. 3 sn'de pişer, sonraki 4,5 sn içinde alınırsa "çıtır" (kazanç 1,4x), geç kalınırsa yanar. Gerilim: pişerken sıradaki siparişi hazırlamak.
+
+### İkramlar
+Çay (herkesin sabrı dolar) ve çırak (en sabırsız siparişi anında verir). Başlangıçta 2 ve 1 tane; jetonla ya da ödüllü reklamla artar.
+
+### Özel günler
+| Gün | Olay | Kural |
+|---|---|---|
+| 5, 10, 15... | Maç Çıkışı | 3 fazla müşteri, daha çok aceleci, kazanç 1,5x |
+| 7, 12, 17... | Teftiş | Yanlış sipariş can götürür, kazanç 1,5x |
+
 | Gün | Yenilik |
 |---|---|
 | 1 | Et, domates, soğan; sıradaki düğme zıplayarak öğretir |
 | 2 | Patates, kedi müşteri (çift et) |
-| 3 | Turşu, aceleci müşteri |
+| 3 | Turşu, aceleci müşteri, ızgara |
 | 4 | Acı sos, Gece Mesaisi açılır |
 | 5 | VIP müşteri |
 | 6 | Ayran |
