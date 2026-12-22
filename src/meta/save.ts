@@ -1,7 +1,7 @@
 import { Preferences } from '@capacitor/preferences';
 
 export interface Mission {
-  kind: 'score' | 'perfect' | 'shard' | 'fever' | 'runs';
+  kind: 'serve' | 'fast' | 'fever' | 'day' | 'coin';
   target: number;
   progress: number;
   reward: number;
@@ -9,19 +9,22 @@ export interface Mission {
 
 export interface SaveData {
   version: 1;
-  shards: number;
-  best: number;
-  runs: number;
+  coins: number;
+  /** Sıradaki oynanacak gün. */
+  day: number;
+  nightBest: number;
+  nightDay: string;
+  nightToday: number;
+  shifts: number;
+  upgrades: Record<string, number>;
   owned: string[];
-  skin: string;
+  awning: string;
   removeAds: boolean;
   sound: boolean;
-  haptics: boolean;
   music: boolean;
+  haptics: boolean;
   lastGiftDay: string;
   giftStreak: number;
-  dailyDay: string;
-  dailyBest: number;
   missions: Mission[];
   missionTier: number;
 }
@@ -29,19 +32,21 @@ export interface SaveData {
 export function defaultSave(): SaveData {
   return {
     version: 1,
-    shards: 0,
-    best: 0,
-    runs: 0,
-    owned: ['tekir'],
-    skin: 'tekir',
+    coins: 0,
+    day: 1,
+    nightBest: 0,
+    nightDay: '',
+    nightToday: 0,
+    shifts: 0,
+    upgrades: {},
+    owned: ['kirmizi'],
+    awning: 'kirmizi',
     removeAds: false,
     sound: true,
-    haptics: true,
     music: true,
+    haptics: true,
     lastGiftDay: '',
     giftStreak: 0,
-    dailyDay: '',
-    dailyBest: 0,
     missions: [],
     missionTier: 0,
   };
@@ -68,7 +73,7 @@ export function parseSave(raw: string | null): SaveData {
   return save;
 }
 
-const KEY = 'yumak.save';
+const KEY = 'durumcu.save';
 
 /** Depolama engelliyse (gizli sekme, kum havuzu) oyun yine de açılmalı. */
 export async function loadSave(): Promise<SaveData> {

@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.xixcc.yumak"
+    namespace = "com.xixcc.durumcu"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.xixcc.yumak"
+        applicationId "com.xixcc.durumcu"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "0.1.0"
@@ -25,14 +25,14 @@ android {
         }
     }
     // İmza anahtarı depoda DEĞİL: yolu ve parolaları ortam değişkenlerinden okunur.
-    def keystorePath = System.getenv("YUMAK_KEYSTORE")
+    def keystorePath = System.getenv("DURUMCU_KEYSTORE")
     if (keystorePath) {
         signingConfigs {
             release {
                 storeFile file(keystorePath)
-                storePassword System.getenv("YUMAK_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("YUMAK_KEY_ALIAS")
-                keyPassword System.getenv("YUMAK_KEY_PASSWORD")
+                storePassword System.getenv("DURUMCU_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("DURUMCU_KEY_ALIAS")
+                keyPassword System.getenv("DURUMCU_KEY_PASSWORD")
             }
         }
     }

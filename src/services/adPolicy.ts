@@ -1,6 +1,6 @@
 /** Geçiş reklamı ne zaman gösterilir? Gelir ile oyuncuyu kaçırmama dengesi. */
 export const AD_POLICY = {
-  freeRuns: 3,
+  freeRuns: 2,
   everyNthRun: 3,
   minGapMs: 90_000,
   /** Çok kısa koşuların ardından reklam gösterme. */

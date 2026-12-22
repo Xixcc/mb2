@@ -1,30 +1,11 @@
-import { step, tap } from './world';
-import type { World } from './types';
+import { INGREDIENTS } from './config';
+import { addItem, serve, trash, type Shift, type ShiftEvent } from './shift';
 
-function clone(w: World): World {
-  return {
-    ...w,
-    spark: { ...w.spark },
-    velocity: { ...w.velocity },
-    nodes: w.nodes.map((n) => ({ ...n })),
-    shards: w.shards.map((s) => ({ ...s })),
-    mines: w.mines,
-  };
-}
-
-/**
- * "Şu an dokunsam yakalar mıyım?" sorusunu dünyanın kopyasında dener.
- * Denge testleri ve tanıtım videosu kaydı (?autoplay) için.
- */
-export function shouldTap(world: World, perfectOnly = false): boolean {
-  if (world.phase !== 'orbit') return false;
-  const sim = clone(world);
-  tap(sim);
-  while (sim.phase === 'flight') {
-    for (const e of step(sim)) {
-      if (e.type === 'capture') return !perfectOnly || e.perfect;
-      if (e.type === 'death') return false;
-    }
-  }
-  return false;
+/** İnsan hızında tek dokunuşluk hamle: en sabırsız müşterinin siparişini tamamlar. */
+export function botMove(shift: Shift): ShiftEvent[] {
+  const target = shift.slots.filter((c) => c !== null).sort((a, b) => a.patience - b.patience)[0];
+  if (!target) return [];
+  if (INGREDIENTS.some((i) => (shift.build[i] ?? 0) > (target.order[i] ?? 0))) return trash(shift);
+  const missing = INGREDIENTS.find((i) => (shift.build[i] ?? 0) < (target.order[i] ?? 0));
+  return missing ? addItem(shift, missing) : serve(shift);
 }

@@ -1,4 +1,4 @@
-package com.xixcc.yumak;
+package com.xixcc.durumcu;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

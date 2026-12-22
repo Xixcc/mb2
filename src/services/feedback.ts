@@ -56,55 +56,41 @@ export class Feedback {
     }, 230);
   }
 
-  private meow(pitch: number, volume: number, delay = 0): void {
-    if (!this.sound || !this.ctx) return;
-    const start = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const filter = this.ctx.createBiquadFilter();
-    const gain = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(pitch * 0.8, start);
-    osc.frequency.linearRampToValueAtTime(pitch * 1.25, start + 0.07);
-    osc.frequency.linearRampToValueAtTime(pitch * 0.7, start + 0.28);
-    filter.type = 'bandpass';
-    filter.Q.value = 4;
-    filter.frequency.setValueAtTime(900, start);
-    filter.frequency.linearRampToValueAtTime(2200, start + 0.1);
-    filter.frequency.linearRampToValueAtTime(800, start + 0.28);
-    gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.3);
-    osc.connect(filter).connect(gain).connect(this.ctx.destination);
-    osc.start(start);
-    osc.stop(start + 0.32);
+  add(count: number): void {
+    // Her malzemede nota bir basamak çıkar: sipariş "tamamlanıyor" hissi.
+    this.tone(330 * Math.pow(2, Math.min(count, 10) / 12), 0.09, 'triangle', 0.18, 1.25);
+    this.buzz(ImpactStyle.Light, 8);
   }
 
-  release(): void {
-    this.tone(220, 0.12, 'triangle', 0.12, 2.2);
+  serve(fast: boolean, combo: number): void {
+    const base = 660 * Math.pow(2, Math.min(combo, 8) / 12);
+    this.tone(base, 0.1, 'square', 0.08);
+    this.tone(base * 1.5, 0.22, 'square', 0.08, 1, 0.07);
+    if (fast) this.tone(base * 2, 0.2, 'sine', 0.12, 1, 0.14);
+    this.buzz(ImpactStyle.Medium, 20);
   }
 
-  capture(combo: number): void {
-    // Kombo arttıkça nota yükselir: bağımlılık hissinin ucuz ve güçlü parçası.
-    const freq = 440 * Math.pow(2, Math.min(combo, 12) / 12);
-    this.tone(freq, 0.18, 'sine', 0.2);
-    if (combo > 0) this.tone(freq * 1.5, 0.22, 'sine', 0.12, 1, 0.05);
-    if (combo === 3) this.meow(620, 0.2, 0.08);
-    this.buzz(combo > 0 ? ImpactStyle.Medium : ImpactStyle.Light, 12);
+  trash(): void {
+    this.tone(200, 0.15, 'triangle', 0.15, 0.5);
   }
 
-  shard(): void {
-    this.tone(1320, 0.08, 'square', 0.05, 1.5);
+  wrong(): void {
+    this.tone(160, 0.25, 'sawtooth', 0.15, 0.8);
+    this.buzz(ImpactStyle.Heavy, 40);
+  }
+
+  angry(): void {
+    this.tone(300, 0.35, 'sawtooth', 0.15, 0.4);
+    this.buzz(ImpactStyle.Heavy, 70);
+  }
+
+  arrive(): void {
+    this.tone(880, 0.08, 'sine', 0.08);
+    this.tone(1175, 0.12, 'sine', 0.08, 1, 0.08);
   }
 
   fever(): void {
     [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'sawtooth', 0.07, 1, i * 0.07));
-    this.meow(700, 0.3, 0.2);
     this.buzz(ImpactStyle.Heavy, 40);
-  }
-
-  death(): void {
-    this.meow(520, 0.45);
-    this.tone(180, 0.5, 'sine', 0.2, 0.25, 0.1);
-    this.buzz(ImpactStyle.Heavy, 80);
   }
 }

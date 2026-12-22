@@ -1,8 +1,6 @@
-# Yumak
+# Dürümcü
 
-Tek parmakla oynanan hızlı bir kedi kaçış oyunu (çalışma adı).
-
-Evi su basıyor, kedi ıslanmaktan nefret ediyor. **Dokun → kedi yumaktan fırlar → sonrakine tutun**, balık topla, üst odalara kaç. Merkeze yakın geçersen *tam isabet*; art arda 5 tanesi *Çılgın Kedi* modunu başlatır.
+Tek parmakla oynanan hızlı servis oyunu (çalışma adı). Gece tezgâhında sıra uzuyor: **malzemelere dokun → "Sar ve ver"**, müşteriler küsmeden yetiştir, jetonla dükkânı geliştir.
 
 ## Çalıştırma
 
@@ -14,7 +12,7 @@ npm run dev        # tarayıcıda; telefonun aynı ağdaysa verilen adresle aç�
 npm test
 ```
 
-`npm run build:playtest` yandaki TEST paneliyle (hız/zorluk ayarı, oda atlama, bot) bir test sayfası üretir (`dist-playtest/`).
+`npm run build:playtest` yandaki TEST paneliyle (hız/zorluk ayarı, gün atlama, bot) bir test sayfası üretir (`dist-playtest/`).
 
 Geliştirme sunucusunda reklam ve satın almalar **sahtedir**. `?autoplay` eklersen bot oynar (tanıtım videosu kaydı için).
 
@@ -25,14 +23,14 @@ npm run android:sync
 cd android && ./gradlew assembleDebug   # JDK 21 ve Android SDK gerekir
 ```
 
-Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `yumak-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma kapalıdır.
+Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `durumcu-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma kapalıdır.
 
 ## Yapı
 
 | Klasör | İçerik |
 |---|---|
 | `src/core` | Oyun mantığı: deterministik, DOM'suz, testli |
-| `src/meta` | Kayıt, görevler, hediye, kediler, odalar, dil (TR/EN) |
+| `src/meta` | Kayıt, görevler, hediye, yükseltmeler, dil (TR/EN) |
 | `src/services` | Reklam, satın alma, ses ve titreşim |
 | `src/render`, `src/app.ts` | Kodla üretilen çizimler ve ekranlar |
 | `android` | Capacitor Android projesi |

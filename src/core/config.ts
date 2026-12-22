@@ -1,38 +1,44 @@
-/** Oyun dengesi tek yerde. Birimler: dünya birimi (genişlik 400), saniye. y yukarı doğru artar. */
-export const CONFIG = {
-  width: 400,
-  step: 1 / 120,
-  wallMargin: 8,
-  sparkRadius: 8,
-
-  orbitRadius: 46,
-  orbitSpeedStart: 3.5,
-  orbitSpeedMax: 5.0,
-  flightSpeed: 720,
-  maxFlightTime: 1.6,
-
-  captureRadiusStart: 50,
-  captureRadiusMin: 36,
-  feverCaptureBonus: 14,
-  perfectDistance: 13,
-
-  voidStartSpeed: 15,
-  voidMaxSpeed: 62,
-  voidStartLag: 235,
-  voidMaxLag: 255,
-  feverVoidFactor: 0.35,
-  /** İlk zıplamaya kadar boşluk yükselmez. */
-  voidGraceCaptures: 1,
-
+/** Oyun dengesi tek yerde. Test penceresi bu değerleri canlı değiştirir. */
+export const TUNING = {
+  patienceStart: 18,
+  patienceMin: 8,
+  patiencePerDay: 0.6,
+  patiencePerItem: 1.4,
+  /** Sabrın bu oranı kaldıysa "jet servis". */
+  fastRatio: 0.55,
   feverCombo: 5,
-  feverDuration: 6,
+  feverDuration: 8,
+  feverPatienceDrain: 0.4,
+  arrivalDelay: 1.1,
+  slots: 3,
+  hearts: 3,
+};
 
-  /** Zorluk 0'dan 1'e bu skorda ulaşır. */
-  difficultyFullScore: 120,
+export const INGREDIENTS = ['et', 'domates', 'sogan', 'patates', 'tursu', 'sos', 'ayran', 'biber'] as const;
+export type Ingredient = (typeof INGREDIENTS)[number];
 
-  movingFromIndex: 6,
-  fragileFromIndex: 11,
-  minesFromIndex: 16,
-  fragileTime: 2.4,
-  mineRadius: 11,
-} as const;
+const UNLOCK_DAY: Record<Ingredient, number> = {
+  et: 1, domates: 1, sogan: 1, patates: 2, tursu: 3, sos: 4, ayran: 6, biber: 8,
+};
+
+export function unlockDay(i: Ingredient): number {
+  return UNLOCK_DAY[i];
+}
+
+export interface DayPlan {
+  ingredients: Ingredient[];
+  customers: number;
+  minItems: number;
+  maxItems: number;
+  patience: number;
+}
+
+export function dayPlan(day: number): DayPlan {
+  return {
+    ingredients: INGREDIENTS.filter((i) => UNLOCK_DAY[i] <= day),
+    customers: Math.min(18, 5 + day),
+    minItems: day < 3 ? 1 : 2,
+    maxItems: Math.min(6, 2 + Math.floor(day / 2)),
+    patience: Math.max(TUNING.patienceMin, TUNING.patienceStart - (day - 1) * TUNING.patiencePerDay),
+  };
+}

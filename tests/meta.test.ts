@@ -1,76 +1,70 @@
 import { describe, expect, it } from 'vitest';
-import { applyRun, buyOrSelectCat, claimGift, claimMission, fillMissions, fishToNextCat, giftState } from '../src/meta/progress';
+import { perksFor } from '../src/meta/catalog';
+import { applyShift, buyOrSelectAwning, buyUpgrade, claimGift, claimMission, fillMissions, giftState } from '../src/meta/progress';
 import { defaultSave, parseSave } from '../src/meta/save';
 import { shouldShowInterstitial, type AdContext } from '../src/services/adPolicy';
 import { grantProduct } from '../src/services/iap';
 
-const run = { score: 30, perfects: 12, collected: 4, fevers: 1, daily: false, day: '2026-12-22' };
+const shift = { earned: 300, served: 16, fastServes: 3, fevers: 1, won: true, endless: false, today: '2026-12-22' };
 
 describe('ilerleme', () => {
-  it('koşu sonucu rekoru, parçayı ve görevleri günceller', () => {
+  it('kazanılan gün jetonu, günü ve görevleri ilerletir', () => {
     const save = defaultSave();
     fillMissions(save);
-    expect(applyRun(save, run)).toEqual({ newBest: true, reward: 18 });
-    expect(save.best).toBe(30);
-    expect(claimMission(save, 0)).toBe(true); // 20 skor
-    expect(claimMission(save, 1)).toBe(true); // 10 tam isabet
-    expect(claimMission(save, 2)).toBe(false); // 15 parça
-    expect(save.shards).toBe(18 + 40 + 30);
-    expect(save.missions).toHaveLength(3);
+    applyShift(save, shift);
+    expect(save.day).toBe(2);
+    expect(save.coins).toBe(300);
+    expect(claimMission(save, 0)).toBe(true);
+    expect(claimMission(save, 1)).toBe(false);
+    expect(save.coins).toBe(340);
   });
 
-  it('günlük hediye günde bir kez, seri bozulunca baştan', () => {
+  it('kaybedilen gün tekrar oynanır; gece mesaisi rekor tutar', () => {
+    const save = defaultSave();
+    applyShift(save, { ...shift, won: false });
+    expect(save.day).toBe(1);
+    expect(applyShift(save, { ...shift, endless: true, won: false }).newBest).toBe(true);
+    expect(save.nightBest).toBe(300);
+  });
+
+  it('yükseltme alınır ve etkisi hesaplanır', () => {
+    const save = defaultSave();
+    expect(buyUpgrade(save, 'heart')).toBe(false);
+    save.coins = 1000;
+    expect(buyUpgrade(save, 'heart')).toBe(true);
+    expect(buyUpgrade(save, 'heart')).toBe(false);
+    expect(save.coins).toBe(500);
+    expect(perksFor(save.upgrades).extraHearts).toBe(1);
+  });
+
+  it('premium tente jetonla alınamaz', () => {
+    const save = defaultSave();
+    save.coins = 9999;
+    expect(buyOrSelectAwning(save, 'altin')).toBe(false);
+    expect(buyOrSelectAwning(save, 'mavi')).toBe(true);
+    grantProduct(save, 'starter_pack');
+    expect(buyOrSelectAwning(save, 'altin')).toBe(true);
+  });
+
+  it('günlük hediye günde bir kez', () => {
     const save = defaultSave();
     expect(claimGift(save, new Date(2026, 11, 22))).toBe(20);
     expect(claimGift(save, new Date(2026, 11, 22))).toBe(0);
-    expect(claimGift(save, new Date(2026, 11, 23))).toBe(30);
-    expect(giftState(save, new Date(2026, 11, 26)).day).toBe(0);
-  });
-
-  it('kostüm parayla alınır; premium parça ile alınamaz', () => {
-    const save = defaultSave();
-    expect(buyOrSelectCat(save, 'duman')).toBe(false);
-    save.shards = 5000;
-    expect(buyOrSelectCat(save, 'duman')).toBe(true);
-    expect(save.shards).toBe(4880);
-    expect(buyOrSelectCat(save, 'astro')).toBe(false);
-    grantProduct(save, 'starter_pack');
-    expect(buyOrSelectCat(save, 'astro')).toBe(true);
-  });
-
-  it('sıradaki kediye kalan balığı söyler', () => {
-    const save = defaultSave();
-    expect(fishToNextCat(save)).toBe(120);
-    save.shards = 500;
-    expect(fishToNextCat(save)).toBe(0);
-    save.owned = ['tekir', 'duman', 'gece', 'pamuk', 'boncuk', 'alaca', 'pasa'];
-    expect(fishToNextCat(save)).toBeNull();
+    expect(giftState(save, new Date(2026, 11, 23)).day).toBe(1);
   });
 
   it('bozuk kayıt varsayılana döner', () => {
     expect(parseSave('{bozuk')).toEqual(defaultSave());
-    expect(parseSave('{"shards":"çok","best":9,"owned":{}}')).toEqual({ ...defaultSave(), best: 9 });
+    expect(parseSave('{"coins":"çok","day":4,"owned":{}}')).toEqual({ ...defaultSave(), day: 4 });
   });
 });
 
 describe('reklam politikası', () => {
-  const ok: AdContext = {
-    totalRuns: 10,
-    runsSinceAd: 3,
-    msSinceAd: 100_000,
-    runSeconds: 20,
-    removeAds: false,
-    watchedRewarded: false,
-  };
+  const ok: AdContext = { totalRuns: 10, runsSinceAd: 3, msSinceAd: 100_000, runSeconds: 30, removeAds: false, watchedRewarded: false };
 
   it('koşullar uygunsa gösterir', () => expect(shouldShowInterstitial(ok)).toBe(true));
 
   it.each<Partial<AdContext>>([
-    { totalRuns: 3 },
-    { runsSinceAd: 2 },
-    { msSinceAd: 30_000 },
-    { runSeconds: 3 },
-    { removeAds: true },
-    { watchedRewarded: true },
+    { totalRuns: 2 }, { runsSinceAd: 2 }, { msSinceAd: 30_000 }, { runSeconds: 3 }, { removeAds: true }, { watchedRewarded: true },
   ])('göstermez: %o', (change) => expect(shouldShowInterstitial({ ...ok, ...change })).toBe(false));
 });

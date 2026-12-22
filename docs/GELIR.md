@@ -6,25 +6,25 @@ Rakamlar ve kurallar Aralık 2026 itibarıyladır; uygulamadan önce resmi kayna
 
 ### 1. Ödüllü reklam (ana gelir) — kodda hazır
 Oyuncu kendi ister, o yüzden en yüksek kazanç ve en az kayıp.
-- Ölünce "Kurtar" (koşuda bir kez, skor ≥ 5)
-- Sonuç ekranında "Balıkları 2x yap"
-- Eklenebilir: günlük hediyeyi 2x, mağazada "reklam izle, 50 balık al" (günde sınırlı)
+- Gün kaybedilince "İkinci şans" (mesai başına bir kez)
+- Sonuç ekranında "Kazancı 2x yap"
+- Eklenebilir: günlük hediyeyi 2x, mağazada "reklam izle, 50 jeton al" (günde sınırlı)
 
 ### 2. Geçiş reklamı — kodda hazır
-Kurallar `src/services/adPolicy.ts`: ilk 3 koşuda yok, en fazla 3 koşuda bir, en az 90 sn arayla, 8 sn'den kısa koşudan sonra yok, ödüllü reklam izlendiyse yok. Oyun sırasında banner koyma: tek dokunuşlu oyunda yanlış tıklama üretir, hesabı riske atar.
+Kurallar `src/services/adPolicy.ts`: ilk 2 mesaide yok, en fazla 3 mesaide bir, en az 90 sn arayla, 8 sn'den kısa mesaiden sonra yok, ödüllü reklam izlendiyse yok. Oyun sırasında banner koyma: tek dokunuşlu oyunda yanlış tıklama üretir, hesabı riske atar.
 
 ### 3. Uygulama içi satın alma — arayüz hazır, mağaza bağlantısı YOK
 | Ürün kimliği | İçerik | Başlangıç fiyat fikri |
 |---|---|---|
 | `remove_ads` | Geçiş reklamı yok (ödüllü reklam isteğe bağlı kalır) | $2.99 |
-| `starter_pack` | Astro kedi + 500 balık | $1.99 |
-| `shards_small` | 300 balık | $0.99 |
-| `shards_large` | 2000 balık | $4.99 |
+| `starter_pack` | Altın tente + 500 jeton | $1.99 |
+| `coins_small` | 500 jeton | $0.99 |
+| `coins_large` | 3000 jeton | $4.99 |
 
 Bağlamak için: Play Console'da ürünleri aç, sonra `src/services/iap.ts` içindeki `Store` arayüzünü RevenueCat (`@revenuecat/purchases-capacitor`) ya da `cordova-plugin-purchase` ile uygula. "Satın almaları geri yükle" düğmesi de eklenmeli (iOS zorunlu tutar).
 
 ### 4. Sonrası
-Sezonluk pas, temalı kedi paketleri, web portalı sürümü (CrazyGames, Poki gibi; kendi SDK ve kuralları var).
+Sezonluk pas, temalı tezgâh paketleri, web portalı sürümü (CrazyGames, Poki gibi; kendi SDK ve kuralları var).
 
 ## Gerçekçi beklenti
 Gelir ≈ günlük aktif oyuncu × oyuncu başına günlük gelir.
@@ -33,8 +33,8 @@ Aşağıdaki oran araştırılmış veri değil, **örnek varsayım**: oyuncu ba
 Bakılacak ölçümler: 1. gün geri dönüş (hedef %35+), 7. gün (%10+), ortalama oturum süresi, oyuncu başına ödüllü reklam. Bunlar için analitik (ör. Firebase) eklenmeli; henüz yok.
 
 ## Oyuncu bulma (ücretsiz)
-- TikTok / Reels / Shorts: fever anlarının 10-15 sn'lik dikey videoları
-- Günlük meydan okuma: "bugünkü skorum X, geçebilir misin?" paylaşımı (paylaş düğmesi yol haritasında)
+- TikTok / Reels / Shorts: usta modu anlarının 10-15 sn'lik dikey videoları
+- Günlük meydan okuma: "gece mesaisinde X jeton yaptım, geçebilir misin?" paylaşımı (paylaş düğmesi yol haritasında)
 - Mağaza görselleri ve ikon A/B testi (Play Console'da hazır)
 
 ## Kesintiler ve vergi

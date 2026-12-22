@@ -1,13 +1,14 @@
 import type { Mission, SaveData } from './save';
-import { CATS } from './skins';
+import { AWNINGS, UPGRADES } from './catalog';
 
-export interface RunSummary {
-  score: number;
-  perfects: number;
-  collected: number;
+export interface ShiftSummary {
+  earned: number;
+  served: number;
+  fastServes: number;
   fevers: number;
-  daily: boolean;
-  day: string;
+  won: boolean;
+  endless: boolean;
+  today: string;
 }
 
 export function dayKey(date: Date = new Date()): string {
@@ -15,17 +16,12 @@ export function dayKey(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Koşu sonu kazancı: toplanan parçalar + skor primi. */
-export function runReward(run: RunSummary): number {
-  return run.collected * 3 + Math.floor(run.score / 5);
-}
-
 const MISSION_BASE: Record<Mission['kind'], { target: number; reward: number }> = {
-  score: { target: 20, reward: 40 },
-  perfect: { target: 10, reward: 30 },
-  shard: { target: 15, reward: 30 },
-  fever: { target: 2, reward: 40 },
-  runs: { target: 5, reward: 20 },
+  serve: { target: 15, reward: 40 },
+  fast: { target: 8, reward: 40 },
+  fever: { target: 2, reward: 50 },
+  day: { target: 2, reward: 60 },
+  coin: { target: 250, reward: 50 },
 };
 const KINDS = Object.keys(MISSION_BASE) as Mission['kind'][];
 
@@ -44,32 +40,60 @@ export function fillMissions(save: SaveData): void {
   while (save.missions.length < 3) save.missions.push(makeMission(save.missionTier++));
 }
 
-export function applyRun(save: SaveData, run: RunSummary): { newBest: boolean; reward: number } {
-  save.runs++;
-  const newBest = run.score > save.best;
-  if (newBest) save.best = run.score;
-  if (run.daily) {
-    if (save.dailyDay !== run.day) {
-      save.dailyDay = run.day;
-      save.dailyBest = 0;
+export function applyShift(save: SaveData, shift: ShiftSummary): { newBest: boolean } {
+  save.shifts++;
+  save.coins += shift.earned;
+  let newBest = false;
+  if (shift.endless) {
+    newBest = shift.earned > save.nightBest;
+    if (newBest) save.nightBest = shift.earned;
+    if (save.nightDay !== shift.today) {
+      save.nightDay = shift.today;
+      save.nightToday = 0;
     }
-    save.dailyBest = Math.max(save.dailyBest, run.score);
-  }
-  const reward = runReward(run);
-  save.shards += reward;
+    save.nightToday = Math.max(save.nightToday, shift.earned);
+  } else if (shift.won) save.day++;
 
   for (const m of save.missions) {
-    const gain = { score: 0, perfect: run.perfects, shard: run.collected, fever: run.fevers, runs: 1 }[m.kind];
-    m.progress = Math.min(m.target, m.kind === 'score' ? Math.max(m.progress, run.score) : m.progress + gain);
+    const gain = {
+      serve: shift.served,
+      fast: shift.fastServes,
+      fever: shift.fevers,
+      day: shift.won && !shift.endless ? 1 : 0,
+      coin: shift.earned,
+    }[m.kind];
+    m.progress = Math.min(m.target, m.progress + gain);
   }
-  return { newBest, reward };
+  return { newBest };
 }
 
 export function claimMission(save: SaveData, index: number): boolean {
   const m = save.missions[index];
   if (!m || m.progress < m.target) return false;
-  save.shards += m.reward;
+  save.coins += m.reward;
   save.missions[index] = makeMission(save.missionTier++);
+  return true;
+}
+
+export function buyUpgrade(save: SaveData, id: string): boolean {
+  const upgrade = UPGRADES.find((u) => u.id === id);
+  const level = save.upgrades[id] ?? 0;
+  const price = upgrade?.prices[level];
+  if (price === undefined || save.coins < price) return false;
+  save.coins -= price;
+  save.upgrades = { ...save.upgrades, [id]: level + 1 };
+  return true;
+}
+
+export function buyOrSelectAwning(save: SaveData, id: string): boolean {
+  const awning = AWNINGS.find((a) => a.id === id);
+  if (!awning) return false;
+  if (!save.owned.includes(id)) {
+    if (awning.premium || save.coins < awning.price) return false;
+    save.coins -= awning.price;
+    save.owned.push(id);
+  }
+  save.awning = id;
   return true;
 }
 
@@ -91,24 +115,6 @@ export function claimGift(save: SaveData, today: Date = new Date()): number {
   save.giftStreak = save.lastGiftDay === dayKey(yesterday) ? save.giftStreak + 1 : 1;
   save.lastGiftDay = dayKey(today);
   const amount = GIFT_REWARDS[state.day];
-  save.shards += amount;
+  save.coins += amount;
   return amount;
-}
-
-/** Sıradaki alınabilir kedi için kaç balık eksik? Hepsi alındıysa null. */
-export function fishToNextCat(save: SaveData): number | null {
-  const next = CATS.filter((c) => !c.premium && !save.owned.includes(c.id)).sort((a, b) => a.price - b.price)[0];
-  return next ? Math.max(0, next.price - save.shards) : null;
-}
-
-export function buyOrSelectCat(save: SaveData, id: string): boolean {
-  const skin = CATS.find((c) => c.id === id);
-  if (!skin) return false;
-  if (!save.owned.includes(id)) {
-    if (skin.premium || save.shards < skin.price) return false;
-    save.shards -= skin.price;
-    save.owned.push(id);
-  }
-  save.skin = id;
-  return true;
 }

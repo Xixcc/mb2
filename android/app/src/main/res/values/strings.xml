@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Yumak</string>
-    <string name="title_activity_main">Yumak</string>
-    <string name="package_name">com.xixcc.yumak</string>
-    <string name="custom_url_scheme">com.xixcc.yumak</string>
+    <string name="app_name">Dürümcü</string>
+    <string name="title_activity_main">Dürümcü</string>
+    <string name="package_name">com.xixcc.durumcu</string>
+    <string name="custom_url_scheme">com.xixcc.durumcu</string>
 </resources>

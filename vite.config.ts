@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 
 const SEARCH =
-  'Yumak oyununun test sayfası: tek dokunuşla bir kediyi yumaktan yumağa fırlatıp yükselen sudan kaçırırsın. ' +
-  'Renkli çizgi film görünümlü mobil arcade oyunu; yandaki TEST panelinden hız ve zorluk denenir.';
+  'Dürümcü oyununun test sayfası: gece tezgâhında sıradaki müşterilerin dürüm siparişlerini tek parmakla yetiştirirsin. ' +
+  'Renkli çizgi film görünümlü hızlı servis oyunu; yandaki TEST panelinden gün ve zorluk denenir.';
 
 export default defineConfig(({ mode }) => ({
   base: './',
@@ -14,8 +14,8 @@ export default defineConfig(({ mode }) => ({
             name: 'playtest-meta',
             transformIndexHtml: (html: string) =>
               html.replace(
-                '<title>Yumak</title>',
-                `<title>Yumak Test</title>\n    <meta name="claude:search" content="${SEARCH}" />`,
+                '<title>Dürümcü</title>',
+                `<title>Dürümcü Test</title>\n    <meta name="claude:search" content="${SEARCH}" />`,
               ),
           },
         ]

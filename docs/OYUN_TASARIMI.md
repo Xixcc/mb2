@@ -1,43 +1,37 @@
-# Oyun tasarımı
+# Oyun tasarımı: Dürümcü
 
 ## Tek cümle
-Evi su basarken ıslanmaktan nefret eden kediyi, tek dokunuşun zamanlamasıyla yumaktan yumağa yukarı kaçır.
-
-## Kimlik
-- **Karakter:** ifadeli, çizgi film kedisi (sevinir, korkar, sersemler). Oyuncu bir noktayı değil kediyi kurtarır.
-- **Tehdit:** yükselen su ve üstünde lastik ördek.
-- **Dünya:** gündüz renkli ev; her 40 skorda yeni oda (Salon, Mutfak, Çocuk Odası, Banyo, Çatı Katı, Gökyüzü).
-- **Koleksiyon:** 8 kedi.
-- **Görsel dil:** kalın mor kontur, düz canlı renk, tombul düğmeler. Bütün çizimler kodla (`src/render/art.ts`).
+Gece tezgâhında sırada bekleyen mahalleliye, sabırları bitmeden doğru dürümü tek parmakla yetiştir.
 
 ## Döngüler
 | Süre | Döngü | Kancası |
 |---|---|---|
-| 2 sn | Nişan al → fırlat → yakala | Zamanlama tatmini, yükselen nota, miyav |
-| 30-90 sn | Koşu: kombo → fever → ölüm → tekrar | "Bir daha": tek düğmeyle anında yeniden başlar |
-| Gün | Günlük meydan okuma, hediye serisi | Geri dönüş sebebi |
-| Hafta | Görevler, kedi koleksiyonu | Uzun vadeli hedef |
+| 3 sn | Siparişe bak → malzemeye dokun → sar ve ver | Yükselen nota, jeton, gülen müşteri |
+| 30-90 sn | Bir gün: 3 can, seri → usta modu | Yıldız, yeni malzeme |
+| Gün / hafta | Gece Mesaisi, görevler, hediye serisi | Geri dönüş sebebi |
+| Uzun vade | Yükseltmeler ve tenteler | Jetonun gideceği yer |
 
 ## Tek el kuralı
-- Oynanışta ekranın **her yeri** tek düğme.
-- Bütün menü eylemleri alt "baş parmak" bölgesinde.
-- Dikey ekran kilitli.
+Oyundaki bütün düğmeler ekranın alt yarısında; "Sar ve ver" en altta ve en büyüğü. Dikey ekran.
 
-## Zorluk eğrisi
-Değerler `src/core/config.ts` içindedir.
+## Kurallar
+- Sipariş **malzeme sayılarıyla birebir** aynı olmalı; sıra önemsiz. Yanlışsa dürüm çöpe gider, seri sıfırlanır.
+- Aynı siparişi iki kişi beklerse en sabırsız olana gider.
+- Sabrın %55'inden fazlası varken servis "jet servis": kazanç 1,5x.
+- Art arda 5 jet servis: **usta modu** (8 sn, kazanç 2x, sabır yavaş azalır).
+- Müşteri sabrı biterse bir can gider.
 
-| Çekirdek sırası | Yenilik |
+| Gün | Yenilik |
 |---|---|
-| 1+ | Sabit yumaklar, ilk 4 yakalamada nişan çizgisi; ilk yakalamaya kadar ıskalamak cezasız |
-| 6+ | Hareketli yumak (ray üstünde) |
-| 11+ | Balon (süre dolunca patlar) |
-| 16+ | Kaktüs |
+| 1 | Et, domates, soğan; sıradaki düğme zıplayarak öğretir |
+| 2 | Patates, kedi müşteri (çift et) |
+| 3 | Turşu, aceleci müşteri |
+| 4 | Acı sos, Gece Mesaisi açılır |
+| 5 | VIP müşteri |
+| 6 | Ayran |
+| 8 | Biber |
 
-Skor arttıkça: yakalama alanı küçülür, yörünge ve su hızlanır.
-
-## Puan
-- Yakalama 1; atlanan her yumak +2; tam isabet +kombo (en çok 4).
-- Çılgın Kedi: 6 sn boyunca puan 2x, geniş yakalama alanı, yavaş su, kaktüs bağışıklığı.
+Sayılar `src/core/config.ts` içindedir.
 
 ## Henüz ölçülmeyenler
-Denge yalnızca botla doğrulandı: bölümler **geçilebilir**, ama insan için zorluk doğru mu bilinmiyor. 5-10 kişiye oynatıp ortalama koşu süresine bak (hedef 30-60 sn). İlk ayarlanacaklar: `orbitSpeedStart`, `captureRadiusStart`, `voidStartSpeed`.
+Denge yalnızca botla doğrulandı (yarım saniyede bir dokunuşla 20. güne kadar geçilebiliyor). İnsan için hız ve zorluk doğru mu, oynatarak bakılmalı.

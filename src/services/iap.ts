@@ -1,19 +1,19 @@
 import type { SaveData } from '../meta/save';
 
-export type ProductId = 'remove_ads' | 'starter_pack' | 'shards_small' | 'shards_large';
+export type ProductId = 'remove_ads' | 'starter_pack' | 'coins_small' | 'coins_large';
 
-export const PRODUCTS: readonly { id: ProductId; shards: number }[] = [
-  { id: 'remove_ads', shards: 0 },
-  { id: 'starter_pack', shards: 500 },
-  { id: 'shards_small', shards: 300 },
-  { id: 'shards_large', shards: 2000 },
+export const PRODUCTS: readonly { id: ProductId; coins: number }[] = [
+  { id: 'remove_ads', coins: 0 },
+  { id: 'starter_pack', coins: 500 },
+  { id: 'coins_small', coins: 500 },
+  { id: 'coins_large', coins: 3000 },
 ];
 
 export function grantProduct(save: SaveData, id: ProductId): void {
   const product = PRODUCTS.find((p) => p.id === id)!;
-  save.shards += product.shards;
+  save.coins += product.coins;
   if (id === 'remove_ads') save.removeAds = true;
-  if (id === 'starter_pack' && !save.owned.includes('astro')) save.owned.push('astro');
+  if (id === 'starter_pack' && !save.owned.includes('altin')) save.owned.push('altin');
 }
 
 export interface Store {

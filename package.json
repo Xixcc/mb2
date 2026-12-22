@@ -1,9 +1,9 @@
 {
-  "name": "yumak",
+  "name": "durumcu",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Yumak - tek parmakla oynanan neon yörünge atlama oyunu",
+  "description": "Dürümcü - tek parmakla oynanan hızlı servis oyunu",
   "scripts": {
     "dev": "vite --host",
     "typecheck": "tsc --noEmit",

@@ -1,21 +1,18 @@
 /* Geniş ekranda oyun telefon oranında ortada, panel sağda. */
-#app { max-width: min(560px, 56vh); }
-@media (min-width: 900px) { body:has(.tp.open) #app { margin: 0 auto; left: -150px; } }
+#app { max-width: min(460px, 56vh); }
+@media (min-width: 900px) { body:has(.tp.open) #app { left: -150px; } }
 .tp {
-  position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: 290px; overflow-y: auto; display: none;
-  background: #2a1a35; color: #fff8ea; padding: 14px 14px 80px; touch-action: pan-y; font-size: 14px;
+  position: fixed; z-index: 8; top: 0; right: 0; bottom: 0; width: 280px; overflow-y: auto; display: none;
+  background: #120d26; color: #fff6e3; padding: 14px 14px 80px; touch-action: pan-y; font-size: 14px;
 }
 .tp.open { display: block; }
-.tp h3 { font-size: 15px; margin: 14px 0 8px; color: #ffb627; }
+.tp h3 { font-size: 15px; margin: 12px 0 8px; }
 .tp p { opacity: .75; margin-top: 10px; line-height: 1.35; }
 .tp-stats { font: 13px/1.5 ui-monospace, monospace; }
-.tp button.tp-button {
-  width: 100%; min-height: 40px; margin-bottom: 8px; font-size: 14px; border-radius: 12px; box-shadow: 0 3px 0 #000;
-}
+.tp button.tp-button { width: 100%; min-height: 40px; margin-bottom: 8px; font-size: 14px; touch-action: pan-y; }
 .tp label { display: block; margin-bottom: 12px; }
 .tp label span { display: flex; justify-content: space-between; }
 .tp input { width: 100%; accent-color: #ffb627; touch-action: none; }
 button.tp-toggle {
-  position: fixed; z-index: 6; right: 8px; top: calc(env(safe-area-inset-top) + 64px); min-height: 40px; font-size: 12px; padding: 4px 10px;
-  opacity: .9; box-shadow: 0 3px 0 var(--ink);
+  position: fixed; z-index: 9; right: 4px; top: 30%; min-height: 36px; font-size: 11px; padding: 2px 8px; opacity: .85;
 }
