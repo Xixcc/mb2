@@ -117,6 +117,7 @@ export function spit(): SVGElement {
 }
 
 const ICONS = {
+  bolt: `<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffd44d" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,
   flame: `<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-3 0-6 2-10z" fill="#ff7a1a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12c2 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z" fill="#ffd44d"/>`,
   tea: `<path d="M7 4h10c0 4-3 5-3 8s3 3 2 8H8c-1-5 2-5 2-8s-3-4-3-8z" fill="#e8613a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 4h10M4 21h16" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
   helper: `<circle cx="12" cy="13" r="8" fill="#f4bd92" stroke="${INK}" stroke-width="1.8"/><path d="M5 10q1-7 7-7t7 7z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 13v1M15 13v1M9 17q3 2 6 0" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,

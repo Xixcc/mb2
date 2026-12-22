@@ -21,7 +21,7 @@ import {
   type Shift,
   type ShiftEvent,
 } from './core/shift';
-import { AWNINGS, BOOSTERS, UPGRADES, awningById, perksFor } from './meta/catalog';
+import { AWNINGS, BOOSTERS, UPGRADES, affordable, awningById, perksFor, type Upgrade } from './meta/catalog';
 import { t, type TextKey } from './meta/i18n';
 import {
   GIFT_REWARDS,
@@ -42,9 +42,19 @@ import type { Ads } from './services/ads';
 import { Feedback } from './services/feedback';
 import { grantProduct, type ProductId, type Store } from './services/iap';
 import { food, icon, person, spit, type Mood } from './ui/art';
+import type { Face } from './core/shift';
 import { h } from './ui/dom';
 
 const EVENT_TEXT: Record<DayEvent, [TextKey, TextKey]> = { mac: ['eMac', 'eMacD'], teftis: ['eTeftis', 'eTeftisD'] };
+
+/** Ekipmanın simgesi, çalışanın yüzü. */
+const CREW_FACE: Partial<Record<Upgrade['id'], Face>> = { cirak: 'cocuk', cayci: 'abla', izgaraci: 'usta' };
+
+function upgradeArt(id: Upgrade['id']): HTMLElement {
+  const face = CREW_FACE[id];
+  const el = face ? person(face, 'happy') : id === 'ocak' ? icon('flame') : id === 'doner' ? spit() : null;
+  return h('span', { class: 'who' }, el as unknown as HTMLElement | null);
+}
 
 type Screen = 'home' | 'play' | 'pause' | 'revive' | 'end' | 'shop' | 'missions' | 'gift' | 'settings';
 
@@ -75,6 +85,7 @@ interface Stage {
   serve: HTMLElement;
   grills: { button: HTMLElement; fill: HTMLElement; content: HTMLElement; filled: boolean }[];
   boosters: Record<Booster, HTMLElement>;
+  crew: Partial<Record<'cirak' | 'cayci' | 'izgaraci', HTMLElement>>;
   buttons: Map<Ingredient, HTMLElement>;
 }
 
@@ -217,7 +228,13 @@ export class Game {
         this.banner(t('wasted'), 'bad');
       } else if (e.type === 'full') this.banner(t('grillFull'), 'bad');
       else if (e.type === 'boost') this.feedback.ding();
-      else if (e.type === 'fever') {
+      else if (e.type === 'helper') this.pulse(stage?.crew.cirak, 'work');
+      else if (e.type === 'tea') {
+        this.feedback.ding();
+        this.pulse(stage?.crew.cayci, 'work');
+        const seat = stage?.seats[e.slot];
+        if (seat) this.float(seat.root, '', 'tea-float', 'tea');
+      } else if (e.type === 'fever') {
         this.feedback.fever();
         this.banner(t('fever'), 'fever');
       } else if (e.type === 'end') {
@@ -335,7 +352,7 @@ export class Game {
       button.append(content, h('div', { class: 'meter' }, fill));
       return { button, fill, content, filled: true };
     });
-    const booster = (id: Booster, name: 'tea' | 'helper') => {
+    const booster = (id: Booster, name: 'tea' | 'bolt') => {
       const b = this.tapButton(`boost ${id}`, () => {
         if ((this.save.boosters[id] ?? 0) <= 0 || !this.shift) return;
         const events = useBooster(this.shift, id);
@@ -347,15 +364,19 @@ export class Game {
       b.append(icon(name), h('b', {}));
       return b;
     };
-    const boosters = { cay: booster('cay', 'tea'), cirak: booster('cirak', 'helper') };
+    const boosters = { cay: booster('cay', 'tea'), cirak: booster('cirak', 'bolt') };
+    const crew: Stage['crew'] = {};
+    for (const id of ['cirak', 'cayci', 'izgaraci'] as const) {
+      if ((this.save.upgrades[id] ?? 0) > 0) crew[id] = h('div', { class: `mate ${id}` }, upgradeArt(id));
+    }
 
-    this.stage = { grills, boosters, seats, coins, hearts, left, banner, bread, spit: spitArt, serve: serveButton, buttons };
+    this.stage = { crew, grills, boosters, seats, coins, hearts, left, banner, bread, spit: spitArt, serve: serveButton, buttons };
     const view = h(
       'div',
       { class: 'play' },
       h('div', { class: 'topbar' }, pause, h('div', { class: 'mid' }, hearts, left), h('div', { class: 'pill' }, icon('coin') as unknown as HTMLElement, coins)),
       stripes,
-      h('div', { class: 'street' }, ...seats.map((x) => x.root), banner),
+      h('div', { class: 'street' }, ...seats.map((x) => x.root), banner, h('div', { class: 'crew' }, ...Object.values(crew))),
       h('div', { class: 'counter' }, spitButton, bread, bin),
       h('div', { class: 'extras' }, ...grills.map((g) => g.button), boosters.cay, boosters.cirak),
       pad,
@@ -451,6 +472,13 @@ export class Game {
     const label = t(toGrill ? 'toGrill' : 'serve');
     if (stage.serve.textContent !== label) stage.serve.textContent = label;
     this.updateExtras(s);
+    // Çırak kimin siparişiyle uğraşıyorsa kartında görünür.
+    stage.seats.forEach((seat, i) => {
+      const busy = s.helper !== null && s.slots[i]?.id === s.helper.id;
+      seat.root.classList.toggle('helping', busy);
+      if (busy) seat.root.style.setProperty('--p', `${(s.helper!.t / s.perks.helperWork) * 100}%`);
+    });
+    stage.crew.cirak?.style.setProperty('--p', `${s.helper ? (s.helper.t / s.perks.helperWork) * 100 : 0}%`);
     this.hint(s, match);
 
     const set = (el: HTMLElement, text: string) => {
@@ -488,8 +516,8 @@ export class Game {
       const ratio = !wrap
         ? 0
         : state === 'raw'
-          ? wrap.t / TUNING.grillTime
-          : Math.max(0, 1 - (wrap.t - TUNING.grillTime) / TUNING.grillWindow);
+          ? wrap.t / wrap.cook
+          : Math.max(0, 1 - (wrap.t - wrap.cook) / TUNING.grillWindow);
       view.fill.style.width = `${ratio * 100}%`;
     });
     for (const id of ['cay', 'cirak'] as const) {
@@ -517,8 +545,8 @@ export class Game {
     el.classList.add(cls);
   }
 
-  private float(anchor: HTMLElement, text: string, cls: string): void {
-    const el = h('div', { class: `float ${cls}` }, icon('coin') as unknown as HTMLElement, text);
+  private float(anchor: HTMLElement, text: string, cls: string, name: 'coin' | 'tea' = 'coin'): void {
+    const el = h('div', { class: `float ${cls}` }, icon(name) as unknown as HTMLElement, text);
     anchor.parentElement!.append(el);
     el.style.left = `${anchor.offsetLeft + anchor.offsetWidth / 2}px`;
     setTimeout(() => el.remove(), 900);
@@ -603,7 +631,9 @@ export class Game {
       case 'home': {
         const gift = giftState(save).available;
         const claimable = save.missions.some((m) => m.progress >= m.target);
-        const affordable = UPGRADES.some((u) => (u.prices[save.upgrades[u.id] ?? 0] ?? Infinity) <= save.coins);
+        const canBuy = UPGRADES.some((u) => affordable(u, save.upgrades, save.day, save.coins));
+        const hired = UPGRADES.filter((u) => u.group !== 'shop' && (save.upgrades[u.id] ?? 0) > 0);
+        const upcoming = UPGRADES.filter((u) => u.day > save.day).sort((a, b) => a.day - b.day)[0];
         const awning = awningById(save.awning);
         const stripes = h('div', { class: 'awning' });
         stripes.style.setProperty('--a', awning.a);
@@ -632,16 +662,18 @@ export class Game {
             art(spit()),
             art(person('amca', 'happy')),
           ),
+          h('div', { class: 'team' }, ...hired.map((u) => upgradeArt(u.id))),
           h(
             'div',
             { class: 'bottom' },
+            upcoming ? h('p', { class: 'next-crew' }, t('nextCrew', t(upcoming.name), upcoming.day)) : null,
             event ? h('p', { class: 'event' }, t(EVENT_TEXT[event][1])) : null,
             open,
             night,
             h(
               'nav',
               {},
-              tile('shop', 'dukkan', 'shop', affordable),
+              tile('shop', 'dukkan', 'shop', canBuy),
               tile('list', 'missions', 'missions', claimable),
               tile('gift', 'gift', 'gift', gift),
               tile('gear', 'settings', 'settings', false),
@@ -714,6 +746,8 @@ export class Game {
         }
         const fresh = !s.endless && won ? INGREDIENTS.filter((i) => unlockDay(i) === save.day) : [];
         const next = () => this.start(s.endless);
+        const arrived = !s.endless && won ? UPGRADES.filter((u) => u.day > 1 && u.day === save.day) : [];
+        const canGrow = UPGRADES.some((u) => u.group !== 'shop' && affordable(u, save.upgrades, save.day, save.coins));
         return [
           wallet(),
           h(
@@ -727,10 +761,12 @@ export class Game {
             fresh.length
               ? h('div', { class: 'unlock' }, h('b', {}, t('newItem')), ...fresh.map((i) => art(food(i))))
               : null,
+            ...arrived.map((u) => h('div', { class: 'unlock' }, upgradeArt(u.id), h('b', {}, t('newCrew', t(u.name))))),
           ),
           h(
             'div',
             { class: 'bottom' },
+            canGrow ? this.button(t('grow'), () => void this.leaveResults(() => this.show('shop')), 'purple') : null,
             !this.result.doubled && s.earned > 0
               ? this.button(
                   t('double'),
@@ -756,26 +792,29 @@ export class Game {
       }
 
       case 'shop': {
-        const upgrades = UPGRADES.map((u) => {
+        const card = (u: Upgrade) => {
           const level = save.upgrades[u.id] ?? 0;
           const price = u.prices[level];
+          const locked = save.day < u.day;
           const buy = this.button(
-            price === undefined ? t('max') : String(price),
+            locked ? t('opensDay', u.day) : price === undefined ? t('max') : String(price),
             () => {
               if (buyUpgrade(save, u.id)) refresh();
             },
             'green small',
-            price === undefined || save.coins < price,
+            locked || price === undefined || save.coins < price,
           );
-          if (price !== undefined) buy.prepend(icon('coin'));
+          if (price !== undefined && !locked) buy.prepend(icon('coin'));
           const pips = u.prices.map((_, i) => h('i', { class: i < level ? 'on' : '' }));
           return h(
             'div',
-            { class: 'row' },
+            { class: locked ? 'row locked' : 'row' },
+            u.group === 'shop' ? null : upgradeArt(u.id),
             h('div', {}, h('b', {}, t(u.name)), h('small', {}, t(u.desc)), h('div', { class: 'pips' }, ...pips)),
             buy,
           );
-        });
+        };
+        const group = (g: Upgrade['group']) => UPGRADES.filter((u) => u.group === g).map(card);
         const awnings = AWNINGS.map((a) => {
           const owned = save.owned.includes(a.id);
           const selected = save.awning === a.id;
@@ -840,10 +879,14 @@ export class Game {
         });
         return panel(
           'dukkan',
+          h('h3', {}, t('crew')),
+          ...group('crew'),
+          h('h3', {}, t('kitchen')),
+          ...group('kitchen'),
           h('h3', {}, t('boosters')),
           ...treats,
-          h('h3', {}, t('upgrades')),
-          ...upgrades,
+          h('h3', {}, t('shopGroup')),
+          ...group('shop'),
           h('h3', {}, t('awnings')),
           h('div', { class: 'grid' }, ...awnings),
           ...products,

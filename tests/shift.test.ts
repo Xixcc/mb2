@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { botMove } from '../src/core/bot';
 import { TUNING, dayEvent, dayPlan } from '../src/core/config';
+import { perksFor } from '../src/meta/catalog';
 import {
-  NO_PERKS, addItem, createShift, grillState, itemCount, revive, serve, stars, step, tapGrill, useBooster,
+  NO_PERKS, addItem, createShift, grillState, itemCount, revive, serve, stars, step, tapGrill, trash, useBooster,
   type Shift,
 } from '../src/core/shift';
 
@@ -143,5 +144,48 @@ describe('ikram ve özel gün', () => {
     for (let i = 0; i < 3; i++) addItem(s, 'et');
     serve(s);
     expect(s.hearts).toBe(s.maxHearts - 1);
+  });
+});
+
+describe('ekip ve ekipman', () => {
+  const ALL = perksFor({ cirak: 3, cayci: 2, izgaraci: 1, ocak: 2, doner: 1 });
+
+  it('seviye yoksa hiçbir şey değişmez', () => {
+    expect(perksFor({})).toEqual(NO_PERKS);
+  });
+
+  it('çırak tek başına servis yapar', () => {
+    const s = createShift(8, 4, perksFor({ cirak: 1 }));
+    wait(s, 14);
+    expect(s.served).toBeGreaterThan(0);
+  });
+
+  it('döner makinesi dürümü etle başlatır ve çöp bunu korur', () => {
+    const s = createShift(8, 4, ALL);
+    expect(s.build).toEqual({ et: 1 });
+    addItem(s, 'domates');
+    trash(s);
+    expect(s.build).toEqual({ et: 1 });
+    expect(trash(s)).toEqual([]);
+  });
+
+  it('ekip yavaş oyuncuyu belirgin biçimde rahatlatır', () => {
+    let alone = 0;
+    let crewed = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const a = createShift(15, seed);
+      play(a, 1.4);
+      const b = createShift(15, seed, ALL);
+      play(b, 1.4);
+      alone += Number(a.won);
+      crewed += Number(b.won);
+    }
+    expect(crewed).toBeGreaterThan(alone + 8);
+  });
+
+  it('tam ekiple bile gece mesaisi biter', () => {
+    const s = createShift(1, 7, ALL, true);
+    play(s, 0.7, 3000);
+    expect(s.over).toBe(true);
   });
 });

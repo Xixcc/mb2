@@ -25,7 +25,7 @@ Oyundaki bütün düğmeler ekranın alt yarısında; "Sar ve ver" en altta ve e
 Ateş işaretli müşteri dürümü kızarmış ister. Ana düğme "Izgaraya at" olur; 2 göz var. 3 sn'de pişer, sonraki 7 sn içinde alınırsa "çıtır" (kazanç 1,4x), geç kalınırsa yanar. Gerilim: pişerken sıradaki siparişi hazırlamak.
 
 ### İkramlar
-Çay (herkesin sabrı dolar) ve çırak (en sabırsız siparişi anında verir). Başlangıçta 2 ve 1 tane; jetonla ya da ödüllü reklamla artar.
+Çay (herkesin sabrı dolar) ve jet servis (en sabırsız siparişi anında verir). Başlangıçta 2 ve 1 tane; jetonla ya da ödüllü reklamla artar.
 
 ### Özel günler
 | Gün | Olay | Kural |
@@ -45,7 +45,22 @@ Ateş işaretli müşteri dürümü kızarmış ister. Ana düğme "Izgaraya at"
 
 Sayılar `src/core/config.ts` içindedir.
 
+## Gelişme: ekip ve ekipman
+Temel zorluk sabittir; oyuncu ilerledikçe kazandığı jetonla işi kolaylaştırır.
+
+| Gün | Açılan | Etkisi | Fiyat |
+|---|---|---|---|
+| 3 | Çırak (3 seviye) | Bir siparişi kendi hazırlar; o müşteri beklemeye razı olur | 250 / 700 / 1500 |
+| 4 | Turbo ocak (2) | Izgara daha hızlı | 300 / 800 |
+| 5 | Çaycı (2) | Sabrı yarının altına inene çay götürür | 450 / 1100 |
+| 6 | Izgara ustası | Pişeni verir, hiçbir şey yanmaz | 700 |
+| 7 | Döner makinesi | Her dürüm etiyle hazır gelir | 900 |
+
+Gün başına kazanç yaklaşık 150-450 jetondur; ekibin tamamı birkaç haftalık oynanışa yayılır.
+
 ## Zorluk eğrisi
+Aşağıdaki oranlar ekipsiz oyun içindir.
+
 Sanal oyuncuyla ölçülen kazanma oranı (dokunuşlar arası süreye göre):
 
 | Gün | 0,8 sn | 1,1 sn |

@@ -260,3 +260,22 @@ h3 { color: #ffce3a; font-size: 18px; }
   .serve { min-height: 46px; font-size: 20px; }
   .meter { height: 8px; }
 }
+
+/* Ekip */
+.who { display: inline-flex; width: 46px; height: 46px; flex: 0 0 46px; align-items: center; justify-content: center; }
+.who > svg { width: 100%; height: 100%; }
+.who .spit { height: 100%; width: auto; }
+.row > .who + div { flex: 1; }
+.row.locked { opacity: .6; }
+.street { position: relative; }
+.crew { position: absolute; top: 2px; left: 0; display: flex; gap: 6px; pointer-events: none; }
+.mate { --p: 0%; padding: 3px; border-radius: 50%; background: conic-gradient(#6ee05f var(--p), #ffffff40 0); }
+.mate .who { width: 34px; height: 34px; flex-basis: 34px; background: var(--cream); border-radius: 50%; border: 2px solid var(--ink); }
+.mate.work { animation: throb .35s ease-out; }
+.seat { position: relative; }
+.seat.helping::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 0; height: 9px; border: 2px solid var(--ink); border-radius: 6px; background: linear-gradient(90deg, #59b8ff var(--p), #fff var(--p)); }
+.seat.helping .order { background: #d9efff; }
+.tea-float .icon { width: 36px; height: 36px; }
+.team { display: flex; justify-content: center; gap: 8px; min-height: 0; }
+.next-crew { text-align: center; font-size: 13px; opacity: .85; }
+@media (max-height: 640px) { .team, .next-crew { display: none; } .mate .who { width: 24px; height: 24px; flex-basis: 24px; } }

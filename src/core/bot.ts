@@ -16,7 +16,7 @@ export function botMove(shift: Shift): ShiftEvent[] {
   const covered = coveredSlots(shift);
   const full = !shift.grill.includes(null);
   const target = shift.slots
-    .filter((c, i) => c !== null && !covered.has(i) && !(c.grill && full))
+    .filter((c, i) => c !== null && !covered.has(i) && !(c.grill && full) && shift.helper?.id !== c.id)
     .sort((a, b) => a!.patience - b!.patience)[0];
   if (!target) return [];
   if (INGREDIENTS.some((i) => (shift.build[i] ?? 0) > (target.order[i] ?? 0))) return trash(shift);

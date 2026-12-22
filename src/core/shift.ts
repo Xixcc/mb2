@@ -23,21 +23,37 @@ export interface Perks {
   tipBonus: number;
   extraHearts: number;
   feverComboCut: number;
+  /** Çırağın bir siparişi hazırlama süresi; 0 = çırak yok. */
+  helperWork: number;
+  helperRest: number;
+  /** Çaycının iki çayı arası; 0 = çaycı yok. */
+  teaEvery: number;
+  /** Izgara ustası pişeni kendisi alır. */
+  grillMaster: boolean;
+  /** Pişme süresi çarpanı. */
+  cookFactor: number;
+  /** Her yeni dürüm etiyle hazır gelir. */
+  meatReady: boolean;
 }
-export const NO_PERKS: Perks = { patienceBonus: 0, tipBonus: 0, extraHearts: 0, feverComboCut: 0 };
+export const NO_PERKS: Perks = {
+  patienceBonus: 0, tipBonus: 0, extraHearts: 0, feverComboCut: 0,
+  helperWork: 0, helperRest: 0, teaEvery: 0, grillMaster: false, cookFactor: 1, meatReady: false,
+};
 
 export interface Wrap {
   order: Order;
   /** Izgarada geçen süre. */
   t: number;
+  /** Pişmesi için gereken süre. */
+  cook: number;
 }
 
 export type GrillState = 'raw' | 'ready' | 'burnt';
 export type Booster = 'cay' | 'cirak';
 
 export function grillState(wrap: Wrap): GrillState {
-  if (wrap.t < TUNING.grillTime) return 'raw';
-  return wrap.t < TUNING.grillTime + TUNING.grillWindow ? 'ready' : 'burnt';
+  if (wrap.t < wrap.cook) return 'raw';
+  return wrap.t < wrap.cook + TUNING.grillWindow ? 'ready' : 'burnt';
 }
 
 export interface Shift {
@@ -63,6 +79,10 @@ export interface Shift {
   combo: number;
   feverLeft: number;
   fevers: number;
+  /** Çırağın üstünde çalıştığı müşteri. */
+  helper: { id: number; t: number } | null;
+  helperRest: number;
+  teaTimer: number;
   over: boolean;
   won: boolean;
   revived: boolean;
@@ -80,10 +100,15 @@ export type ShiftEvent =
   | { type: 'wasted'; index: number }
   | { type: 'full' }
   | { type: 'boost'; booster: Booster }
+  | { type: 'helper'; slot: number }
+  | { type: 'tea'; slot: number }
   | { type: 'wrong' }
   | { type: 'left'; slot: number; customer: Customer }
   | { type: 'fever' }
   | { type: 'end'; won: boolean };
+
+/** Döner makinesi varsa her dürüm etle başlar. */
+const freshWrap = (perks: Perks): Order => (perks.meatReady ? { et: 1 } : {});
 
 export function createShift(day: number, seed: number, perks: Perks = NO_PERKS, endless = false): Shift {
   const hearts = TUNING.hearts + perks.extraHearts;
@@ -97,7 +122,10 @@ export function createShift(day: number, seed: number, perks: Perks = NO_PERKS, 
     delays: Array.from({ length: TUNING.slots }, (_, i) => 0.2 + i * 0.6),
     remaining: endless ? Infinity : dayPlan(day).customers,
     nextId: 1,
-    build: {},
+    build: freshWrap(perks),
+    helper: null,
+    helperRest: 2,
+    teaTimer: 0,
     grill: Array.from({ length: TUNING.grillSlots }, () => null),
     grillShown: false,
     hearts,
@@ -182,8 +210,8 @@ export function addItem(shift: Shift, item: Ingredient): ShiftEvent[] {
 }
 
 export function trash(shift: Shift): ShiftEvent[] {
-  if (itemCount(shift.build) === 0) return [];
-  shift.build = {};
+  if (sameOrder(shift.build, freshWrap(shift.perks))) return [];
+  shift.build = freshWrap(shift.perks);
   return [{ type: 'trash' }];
 }
 
@@ -252,7 +280,7 @@ export function serve(shift: Shift): ShiftEvent[] {
   if (shift.over || itemCount(shift.build) === 0) return [];
   const slot = matchingSlot(shift);
   if (slot < 0) {
-    shift.build = {};
+    shift.build = freshWrap(shift.perks);
     shift.combo = 0;
     const events: ShiftEvent[] = [{ type: 'wrong' }];
     // Teftiş gününde hata can götürür.
@@ -262,11 +290,11 @@ export function serve(shift: Shift): ShiftEvent[] {
   if (shift.slots[slot]!.grill) {
     const index = shift.grill.indexOf(null);
     if (index < 0) return [{ type: 'full' }];
-    shift.grill[index] = { order: shift.build, t: 0 };
-    shift.build = {};
+    shift.grill[index] = { order: shift.build, t: 0, cook: TUNING.grillTime * shift.perks.cookFactor };
+    shift.build = freshWrap(shift.perks);
     return [{ type: 'grill', index }];
   }
-  shift.build = {};
+  shift.build = freshWrap(shift.perks);
   return deliver(shift, slot, false);
 }
 
@@ -295,6 +323,54 @@ export function useBooster(shift: Shift, booster: Booster): ShiftEvent[] {
   return [boost, ...deliver(shift, target.slot, false)];
 }
 
+/** Ekibin işi. Çırak müşteriyi sahiplenir; oyuncu ondan önce davranırsa iş düşer. */
+function runCrew(shift: Shift, dt: number, events: ShiftEvent[]): void {
+  const { perks } = shift;
+  if (perks.grillMaster) {
+    shift.grill.forEach((wrap, index) => {
+      if (!wrap || shift.over) return;
+      const state = grillState(wrap);
+      if (state === 'burnt') shift.grill[index] = null;
+      else if (state === 'ready' && waiting(shift, wrap.order, (c) => c.grill) >= 0) events.push(...tapGrill(shift, index));
+    });
+  }
+
+  if (perks.helperWork > 0 && !shift.over) {
+    const job = shift.helper;
+    const slot = job ? shift.slots.findIndex((c) => c?.id === job.id) : -1;
+    if (job && slot < 0) shift.helper = null;
+    else if (job) {
+      job.t += dt;
+      if (job.t >= perks.helperWork) {
+        shift.helper = null;
+        shift.helperRest = perks.helperRest;
+        events.push({ type: 'helper', slot }, ...deliver(shift, slot, false));
+      }
+    } else if ((shift.helperRest -= dt) <= 0) {
+      // Tek müşteri varsa oyuncuya kalsın; çırak en çok sabrı olanı alır.
+      const present = shift.slots.filter((c) => c !== null);
+      if (present.length >= 2) {
+        const pick = present.reduce((a, b) => (b.patience > a.patience ? b : a));
+        shift.helper = { id: pick.id, t: 0 };
+      }
+    }
+  }
+
+  if (perks.teaEvery > 0 && !shift.over && (shift.teaTimer += dt) >= perks.teaEvery) {
+    let worst = -1;
+    shift.slots.forEach((c, i) => {
+      if (!c || c.patience / c.maxPatience > 0.5) return;
+      const other = shift.slots[worst];
+      if (!other || c.patience < other.patience) worst = i;
+    });
+    if (worst >= 0) {
+      shift.teaTimer = 0;
+      shift.slots[worst]!.patience = shift.slots[worst]!.maxPatience;
+      events.push({ type: 'tea', slot: worst });
+    }
+  }
+}
+
 export function step(shift: Shift, dt: number): ShiftEvent[] {
   const events: ShiftEvent[] = [];
   if (shift.over) return events;
@@ -309,12 +385,14 @@ export function step(shift: Shift, dt: number): ShiftEvent[] {
     const after = grillState(wrap);
     if (before !== after) events.push({ type: after as 'ready' | 'burnt', index });
   });
+  runCrew(shift, dt, events);
 
   for (let slot = 0; slot < shift.slots.length; slot++) {
     if (shift.over) break;
     const c = shift.slots[slot];
     if (c) {
-      c.patience -= dt * drain;
+      // Siparişi hazırlandığını gören müşteri beklemeye razı.
+      if (shift.helper?.id !== c.id) c.patience -= dt * drain;
       if (c.patience <= 0) {
         shift.hearts--;
         shift.combo = 0;
@@ -340,7 +418,7 @@ export function revive(shift: Shift): boolean {
   shift.revived = true;
   shift.over = false;
   shift.hearts = 2;
-  shift.build = {};
+  shift.build = freshWrap(shift.perks);
   shift.grill.fill(null);
   for (const c of shift.slots) if (c) c.patience = c.maxPatience;
   return true;

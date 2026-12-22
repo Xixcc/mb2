@@ -79,7 +79,7 @@ export function buyUpgrade(save: SaveData, id: string): boolean {
   const upgrade = UPGRADES.find((u) => u.id === id);
   const level = save.upgrades[id] ?? 0;
   const price = upgrade?.prices[level];
-  if (price === undefined || save.coins < price) return false;
+  if (!upgrade || price === undefined || save.coins < price || save.day < upgrade.day) return false;
   save.coins -= price;
   save.upgrades = { ...save.upgrades, [id]: level + 1 };
   return true;
