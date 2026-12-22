@@ -14,7 +14,7 @@ Oyuncu kendi ister, o yüzden en yüksek kazanç ve en az kayıp.
 ### 2. Geçiş reklamı — kodda hazır
 Kurallar `src/services/adPolicy.ts`: ilk 2 mesaide yok, en fazla 3 mesaide bir, en az 90 sn arayla, 8 sn'den kısa mesaiden sonra yok, ödüllü reklam izlendiyse yok. Oyun sırasında banner koyma: tek dokunuşlu oyunda yanlış tıklama üretir, hesabı riske atar.
 
-### 3. Uygulama içi satın alma — arayüz hazır, mağaza bağlantısı YOK
+### 3. Uygulama içi satın alma — Google Play Billing bağlı
 | Ürün kimliği | İçerik | Başlangıç fiyat fikri |
 |---|---|---|
 | `remove_ads` | Geçiş reklamı yok (ödüllü reklam isteğe bağlı kalır) | $2.99 |
@@ -22,7 +22,7 @@ Kurallar `src/services/adPolicy.ts`: ilk 2 mesaide yok, en fazla 3 mesaide bir, 
 | `coins_small` | 500 jeton | $0.99 |
 | `coins_large` | 3000 jeton | $4.99 |
 
-Bağlamak için: Play Console'da ürünleri aç, sonra `src/services/iap.ts` içindeki `Store` arayüzünü RevenueCat (`@revenuecat/purchases-capacitor`) ya da `cordova-plugin-purchase` ile uygula. "Satın almaları geri yükle" düğmesi de eklenmeli (iOS zorunlu tutar).
+Kod `src/services/iap.ts` içindedir (`@capgo/native-purchases`). Ürünler Play Console'da tanımlanınca düğmeler görünür; adımlar [YAYINLAMA.md](YAYINLAMA.md). Gerçek mağazayla henüz denenmedi.
 
 ### 4. Sonrası
 Sezonluk pas, temalı tezgâh paketleri, web portalı sürümü (CrazyGames, Poki gibi; kendi SDK ve kuralları var).

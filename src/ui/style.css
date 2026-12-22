@@ -200,6 +200,8 @@ h3 { color: #ffce3a; font-size: 18px; }
   .item { min-height: 54px; }
   .counter { min-height: 80px; }
   .serve { min-height: 52px; }
+}
+@media (max-height: 600px) {
   .hero { display: none; }
 }
 @keyframes throb { 50% { scale: 1.07; } }
@@ -318,4 +320,4 @@ h3 { color: #ffce3a; font-size: 18px; }
 .venue-art[data-v='1'] { background: repeating-linear-gradient(90deg, #e8483f 0 12px, #fff3dc 12px 24px) top / 100% 14px no-repeat, linear-gradient(#564a9a, #2a2350); }
 .venue-art[data-v='0'] { background-color: #1d2350; }
 .tick { font-size: 26px; color: #2f9d46; min-width: 40px; text-align: center; }
-@media (max-height: 640px) { .front { display: none; } }
+@media (max-height: 680px) { .front { display: none; } }

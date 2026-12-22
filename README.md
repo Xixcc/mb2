@@ -23,7 +23,7 @@ npm run android:sync
 cd android && ./gradlew assembleDebug   # JDK 21 ve Android SDK gerekir
 ```
 
-Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `durumcu-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma kapalıdır.
+Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `durumcu-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma düğmeleri yalnızca Play ürünleri tanımlıysa görünür.
 
 ## Yapı
 

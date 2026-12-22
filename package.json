@@ -20,6 +20,7 @@
     "@capacitor/core": "^9.2.1",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/preferences": "^9.0.3",
+    "@capgo/native-purchases": "^9.0.1",
     "@fontsource/fredoka": "^5.3.1"
   },
   "devDependencies": {

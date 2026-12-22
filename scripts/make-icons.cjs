@@ -42,5 +42,8 @@ const svg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
     const logo = `<g transform="translate(${w / 2 - 54 * s} ${h / 2 - 54 * s}) scale(${s})">${art}</g>`;
     await render(file, w, h, svg(w, h, `><rect width="100%" height="100%" fill="#2a2350"/>${logo}`));
   }
+  // Play Console: 512x512, köşesiz (mağaza kendisi yuvarlar).
+  const store = `<rect x="18" y="18" width="72" height="72" fill="#ffce3a"/>`;
+  await render(path.join(__dirname, '..', 'store', 'graphics', 'icon-512.png'), 512, 512, svg(512, 512, `viewBox="18 18 72 72">${store}${art}`));
   await browser.close();
 })();

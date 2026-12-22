@@ -10,7 +10,7 @@ Dürümcü: günler, 8 malzeme, özel müşteriler, usta modu, Gece Mesaisi, yü
 - [ ] Kazanç paylaşma düğmesi
 
 ## v0.3 — gelir
-- [ ] Uygulama içi satın alma + geri yükleme
+- [x] Uygulama içi satın alma + geri yükleme (mağazada denenmeli)
 - [ ] Gerçek AdMob kimlikleri ve onay mesajı
 - [ ] Mağaza görselleri, kısa video, kapalı test (12 kişi / 14 gün)
 

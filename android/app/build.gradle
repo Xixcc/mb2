@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.xixcc.durumcu"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        // Play her yüklemede daha büyük bir sayı ister; yayın iş akışı bunu verir.
+        versionCode((System.getenv("DURUMCU_VERSION_CODE") ?: "1").toInteger())
+        versionName "1.0.0"
         // Gerçek AdMob uygulama kimliği ortam değişkeninden gelir; yoksa Google'ın test kimliği.
         manifestPlaceholders = [admobAppId: System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

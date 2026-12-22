@@ -1,0 +1,50 @@
+# Play'e yüklenecek imzalı paketi (AAB) üretir. Elle çalıştırılır: Actions > Release > Run workflow.
+# Gerekli depo sırları: docs/YAYINLAMA.md
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+      VITE_ADMOB_REWARDED_ID: ${{ secrets.VITE_ADMOB_REWARDED_ID }}
+      VITE_ADMOB_INTERSTITIAL_ID: ${{ secrets.VITE_ADMOB_INTERSTITIAL_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:release
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npx cap sync android
+      - name: İmzalı paketi derle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          DURUMCU_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          DURUMCU_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          DURUMCU_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 sırrı yok"; exit 1; }
+          export DURUMCU_KEYSTORE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$DURUMCU_KEYSTORE"
+          export DURUMCU_VERSION_CODE=${{ github.run_number }}
+          (cd android && ./gradlew bundleRelease --no-daemon)
+          rm "$DURUMCU_KEYSTORE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: durumcu-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7

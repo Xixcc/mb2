@@ -43,7 +43,7 @@ import { writeSave, type SaveData } from './meta/save';
 import { shouldShowInterstitial } from './services/adPolicy';
 import type { Ads } from './services/ads';
 import { Feedback } from './services/feedback';
-import { grantProduct, type ProductId, type Store } from './services/iap';
+import { grantProduct, type Grant, type ProductId, type Store } from './services/iap';
 import { food, icon, person, spit, type Mood } from './ui/art';
 import type { Face } from './core/shift';
 import { h } from './ui/dom';
@@ -134,8 +134,17 @@ export class Game {
       });
     }
     this.show('home');
+    // Reklam kaldırma gibi eski satın almalar ve yarım kalanlar açılışta teslim edilir.
+    void store.init(this.grant).then(() => {
+      if (this.screen === 'shop') this.show('shop');
+    });
     requestAnimationFrame(this.frame);
   }
+
+  private grant: Grant = async (id, fresh) => {
+    grantProduct(this.save, id, fresh);
+    await writeSave(this.save);
+  };
 
   /** Yalnızca test sayfasının (--mode playtest) kullandığı kapı. */
   testApi() {
@@ -880,17 +889,15 @@ export class Game {
           const bought =
             (id === 'remove_ads' && save.removeAds) || (id === 'starter_pack' && save.owned.includes('altin'));
           const label = PRODUCT_LABELS[id]();
+          const price = this.store.prices[id];
           return this.button(
-            bought ? `${label} ✓` : this.store.available ? label : `${label} · ${t('soon')}`,
+            bought ? `${label} ✓` : price ? `${label} · ${price}` : label,
             () =>
               void this.exclusive(async () => {
-                if (await this.store.purchase(id)) {
-                  grantProduct(save, id);
-                  refresh();
-                }
+                if (await this.store.purchase(id, this.grant)) refresh();
               }),
             'blue',
-            bought || !this.store.available,
+            bought,
           );
         });
         const treats = BOOSTERS.map((b) => {
@@ -935,7 +942,8 @@ export class Game {
           ...group('shop'),
           h('h3', {}, t('awnings')),
           h('div', { class: 'grid' }, ...awnings),
-          ...products,
+          // Mağaza yoksa (ör. ürünler henüz tanımlanmadı) satın alma düğmeleri hiç görünmez.
+          ...(this.store.available ? products : []),
         );
       }
 
