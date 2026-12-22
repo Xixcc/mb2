@@ -6,9 +6,9 @@ Rakamlar ve kurallar Aralık 2026 itibarıyladır; uygulamadan önce resmi kayna
 
 ### 1. Ödüllü reklam (ana gelir) — kodda hazır
 Oyuncu kendi ister, o yüzden en yüksek kazanç ve en az kayıp.
-- Ölünce "Devam et" (koşuda bir kez, skor ≥ 5)
-- Sonuç ekranında "Parçaları 2x yap"
-- Eklenebilir: günlük hediyeyi 2x, mağazada "reklam izle, 50 parça al" (günde sınırlı)
+- Ölünce "Kurtar" (koşuda bir kez, skor ≥ 5)
+- Sonuç ekranında "Balıkları 2x yap"
+- Eklenebilir: günlük hediyeyi 2x, mağazada "reklam izle, 50 balık al" (günde sınırlı)
 
 ### 2. Geçiş reklamı — kodda hazır
 Kurallar `src/services/adPolicy.ts`: ilk 3 koşuda yok, en fazla 3 koşuda bir, en az 90 sn arayla, 8 sn'den kısa koşudan sonra yok, ödüllü reklam izlendiyse yok. Oyun sırasında banner koyma: tek dokunuşlu oyunda yanlış tıklama üretir, hesabı riske atar.
@@ -17,14 +17,14 @@ Kurallar `src/services/adPolicy.ts`: ilk 3 koşuda yok, en fazla 3 koşuda bir, 
 | Ürün kimliği | İçerik | Başlangıç fiyat fikri |
 |---|---|---|
 | `remove_ads` | Geçiş reklamı yok (ödüllü reklam isteğe bağlı kalır) | $2.99 |
-| `starter_pack` | Comet kostümü + 500 parça | $1.99 |
-| `shards_small` | 300 parça | $0.99 |
-| `shards_large` | 2000 parça | $4.99 |
+| `starter_pack` | Astro kedi + 500 balık | $1.99 |
+| `shards_small` | 300 balık | $0.99 |
+| `shards_large` | 2000 balık | $4.99 |
 
 Bağlamak için: Play Console'da ürünleri aç, sonra `src/services/iap.ts` içindeki `Store` arayüzünü RevenueCat (`@revenuecat/purchases-capacitor`) ya da `cordova-plugin-purchase` ile uygula. "Satın almaları geri yükle" düğmesi de eklenmeli (iOS zorunlu tutar).
 
 ### 4. Sonrası
-Sezonluk pas, temalı kostüm paketleri, web portalı sürümü (CrazyGames, Poki gibi; kendi SDK ve kuralları var).
+Sezonluk pas, temalı kedi paketleri, web portalı sürümü (CrazyGames, Poki gibi; kendi SDK ve kuralları var).
 
 ## Gerçekçi beklenti
 Gelir ≈ günlük aktif oyuncu × oyuncu başına günlük gelir.

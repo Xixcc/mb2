@@ -17,6 +17,7 @@ export interface SaveData {
   removeAds: boolean;
   sound: boolean;
   haptics: boolean;
+  music: boolean;
   lastGiftDay: string;
   giftStreak: number;
   dailyDay: string;
@@ -31,11 +32,12 @@ export function defaultSave(): SaveData {
     shards: 0,
     best: 0,
     runs: 0,
-    owned: ['volt'],
-    skin: 'volt',
+    owned: ['tekir'],
+    skin: 'tekir',
     removeAds: false,
     sound: true,
     haptics: true,
+    music: true,
     lastGiftDay: '',
     giftStreak: 0,
     dailyDay: '',
@@ -66,7 +68,7 @@ export function parseSave(raw: string | null): SaveData {
   return save;
 }
 
-const KEY = 'voltik.save';
+const KEY = 'yumak.save';
 
 export async function loadSave(): Promise<SaveData> {
   const { value } = await Preferences.get({ key: KEY });

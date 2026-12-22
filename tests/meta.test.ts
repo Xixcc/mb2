@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyRun, buyOrSelectSkin, claimGift, claimMission, fillMissions, giftState } from '../src/meta/progress';
+import { applyRun, buyOrSelectCat, claimGift, claimMission, fillMissions, fishToNextCat, giftState } from '../src/meta/progress';
 import { defaultSave, parseSave } from '../src/meta/save';
 import { shouldShowInterstitial, type AdContext } from '../src/services/adPolicy';
 import { grantProduct } from '../src/services/iap';
@@ -29,13 +29,22 @@ describe('ilerleme', () => {
 
   it('kostüm parayla alınır; premium parça ile alınamaz', () => {
     const save = defaultSave();
-    expect(buyOrSelectSkin(save, 'lime')).toBe(false);
+    expect(buyOrSelectCat(save, 'duman')).toBe(false);
     save.shards = 5000;
-    expect(buyOrSelectSkin(save, 'lime')).toBe(true);
+    expect(buyOrSelectCat(save, 'duman')).toBe(true);
     expect(save.shards).toBe(4880);
-    expect(buyOrSelectSkin(save, 'comet')).toBe(false);
+    expect(buyOrSelectCat(save, 'astro')).toBe(false);
     grantProduct(save, 'starter_pack');
-    expect(buyOrSelectSkin(save, 'comet')).toBe(true);
+    expect(buyOrSelectCat(save, 'astro')).toBe(true);
+  });
+
+  it('sıradaki kediye kalan balığı söyler', () => {
+    const save = defaultSave();
+    expect(fishToNextCat(save)).toBe(120);
+    save.shards = 500;
+    expect(fishToNextCat(save)).toBe(0);
+    save.owned = ['tekir', 'duman', 'gece', 'pamuk', 'boncuk', 'alaca', 'pasa'];
+    expect(fishToNextCat(save)).toBeNull();
   });
 
   it('bozuk kayıt varsayılana döner', () => {

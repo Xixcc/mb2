@@ -8,22 +8,22 @@
 > Kendi gerçek reklamlarına asla tıklama; hesap kapanır. Geliştirirken test kimliklerini kullan.
 
 ## Önce karar ver
-- **Uygulama kimliği** `com.xixcc.voltik`: ilk yüklemeden sonra DEĞİŞTİRİLEMEZ (`capacitor.config.json`, `android/app/build.gradle`).
-- **İsim:** "Voltik" çalışma adı; mağaza ve marka araması yap.
+- **Uygulama kimliği** `com.xixcc.yumak`: ilk yüklemeden sonra DEĞİŞTİRİLEMEZ (`capacitor.config.json`, `android/app/build.gradle`).
+- **İsim:** "Yumak" çalışma adı; mağaza ve marka araması yap.
 
 ## İmza anahtarı (depo DIŞINDA tut, yedekle)
 ```bash
-keytool -genkeypair -v -keystore ~/voltik-release.jks -alias voltik -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore ~/yumak-release.jks -alias yumak -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 ## Yayın paketi
 ```bash
 cp .env.example .env.local        # reklam birimi kimliklerini doldur
 export ADMOB_APP_ID='ca-app-pub-...~...'
-export VOLTIK_KEYSTORE="$HOME/voltik-release.jks"
-export VOLTIK_KEY_ALIAS=voltik
-read -rs VOLTIK_KEYSTORE_PASSWORD && export VOLTIK_KEYSTORE_PASSWORD
-export VOLTIK_KEY_PASSWORD="$VOLTIK_KEYSTORE_PASSWORD"
+export YUMAK_KEYSTORE="$HOME/yumak-release.jks"
+export YUMAK_KEY_ALIAS=yumak
+read -rs YUMAK_KEYSTORE_PASSWORD && export YUMAK_KEYSTORE_PASSWORD
+export YUMAK_KEY_PASSWORD="$YUMAK_KEYSTORE_PASSWORD"
 npm run build:release && npx cap sync android
 cd android && ./gradlew bundleRelease
 ```

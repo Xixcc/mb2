@@ -5,11 +5,17 @@ const path = require('node:path');
 
 const res = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res');
 const art = `
-  <circle cx="54" cy="54" r="25" fill="none" stroke="#7df9ff" stroke-opacity=".55" stroke-width="3"/>
-  <circle cx="54" cy="54" r="15" fill="#ff3ea5" fill-opacity=".35"/>
-  <circle cx="54" cy="54" r="8" fill="#fff"/>
-  <path d="M33 68 A25 25 0 0 1 36 37" fill="none" stroke="#00b7ff" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="37" cy="36" r="8" fill="#7df9ff"/>`;
+  <g stroke="#3a2140" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 52 L34 29 L49 40 Z M76 52 L74 29 L59 40 Z" fill="#ffa843"/>
+    <ellipse cx="54" cy="58" rx="27" ry="23" fill="#ffa843"/>
+    <path d="M45 37 L46 44 M54 36 L54 44 M63 37 L62 44" stroke="#d9701f" stroke-width="4"/>
+    <ellipse cx="54" cy="69" rx="13" ry="9" fill="#fff0d6" stroke="none"/>
+    <ellipse cx="43" cy="56" rx="6.5" ry="8" fill="#8ddb5a"/><ellipse cx="65" cy="56" rx="6.5" ry="8" fill="#8ddb5a"/>
+    <ellipse cx="43" cy="57" rx="3.5" ry="6" fill="#3a2140" stroke="none"/><ellipse cx="65" cy="57" rx="3.5" ry="6" fill="#3a2140" stroke="none"/>
+    <ellipse cx="54" cy="65" rx="3" ry="2.2" fill="#ff6f91" stroke="none"/>
+    <path d="M47 70 Q51 74 54 68 Q57 74 61 70" fill="none" stroke-width="2"/>
+  </g>
+  <circle cx="45" cy="53" r="2" fill="#fff"/><circle cx="67" cy="53" r="2" fill="#fff"/>`;
 const svg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" ${inner}</svg>`;
 
 (async () => {
@@ -27,7 +33,7 @@ const svg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
     const legacy = 48 * k;
     await render(path.join(dir, 'ic_launcher_foreground.png'), fg, fg, svg(fg, fg, `viewBox="0 0 108 108">${art}`));
     for (const [file, radius] of [['ic_launcher.png', 16], ['ic_launcher_round.png', 36]]) {
-      const bg = `<rect x="18" y="18" width="72" height="72" rx="${radius}" fill="#150a33"/>`;
+      const bg = `<rect x="18" y="18" width="72" height="72" rx="${radius}" fill="#7ed3ff"/>`;
       await render(path.join(dir, file), legacy, legacy, svg(legacy, legacy, `viewBox="18 18 72 72">${bg}${art}`));
     }
   }
@@ -38,7 +44,7 @@ const svg = (w, h, inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w
     const [w, h] = [png.readUInt32BE(16), png.readUInt32BE(20)];
     const s = Math.min(w, h) / 216;
     const logo = `<g transform="translate(${w / 2 - 54 * s} ${h / 2 - 54 * s}) scale(${s})">${art}</g>`;
-    await render(file, w, h, svg(w, h, `><rect width="100%" height="100%" fill="#0a0618"/>${logo}`));
+    await render(file, w, h, svg(w, h, `><rect width="100%" height="100%" fill="#ffd9a8"/>${logo}`));
   }
   await browser.close();
 })();

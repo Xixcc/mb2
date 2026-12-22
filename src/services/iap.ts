@@ -13,7 +13,7 @@ export function grantProduct(save: SaveData, id: ProductId): void {
   const product = PRODUCTS.find((p) => p.id === id)!;
   save.shards += product.shards;
   if (id === 'remove_ads') save.removeAds = true;
-  if (id === 'starter_pack' && !save.owned.includes('comet')) save.owned.push('comet');
+  if (id === 'starter_pack' && !save.owned.includes('astro')) save.owned.push('astro');
 }
 
 export interface Store {

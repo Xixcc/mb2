@@ -1,7 +1,7 @@
 # Yol haritası
 
 ## v0.1 (bu sürüm)
-Çekirdek oyun, 3 engel tipi, fever, günlük meydan okuma, görevler, hediye, 8 kostüm, ödüllü/geçiş reklamı (test), Android projesi, CI.
+Çekirdek oyun, kedi teması, 3 engel tipi, Çılgın Kedi, günlük meydan okuma, görevler, hediye, 8 kedi, ödüllü/geçiş reklamı (test), Android projesi, CI.
 
 ## v0.2 — insanla test
 - [ ] 5-10 kişiyle oynanış testi ve denge ayarı

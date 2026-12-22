@@ -9,23 +9,26 @@ import { t, type TextKey } from './meta/i18n';
 import {
   GIFT_REWARDS,
   applyRun,
-  buyOrSelectSkin,
+  buyOrSelectCat,
   claimGift,
   claimMission,
   dayKey,
   fillMissions,
+  fishToNextCat,
   giftState,
   runReward,
   type RunSummary,
 } from './meta/progress';
 import { writeSave, type SaveData } from './meta/save';
-import { SKINS, skinById } from './meta/skins';
+import { ROOM_SIZE, roomFor, roomIndex } from './meta/rooms';
+import { CATS, catById, type Cat } from './meta/skins';
+import { drawCat, type Mood } from './render/art';
 import { Renderer } from './render/renderer';
 import { shouldShowInterstitial } from './services/adPolicy';
 import type { Ads } from './services/ads';
 import { Feedback } from './services/feedback';
 import { grantProduct, type ProductId, type Store } from './services/iap';
-import { h } from './ui/dom';
+import { h, icon } from './ui/dom';
 
 type Screen = 'menu' | 'playing' | 'revive' | 'over' | 'shop' | 'missions' | 'gift' | 'settings';
 
@@ -65,6 +68,7 @@ export class Game {
     this.hud = document.getElementById('hud')!;
     this.feedback.sound = save.sound;
     this.feedback.haptics = save.haptics;
+    this.feedback.setMusic(save.music);
     fillMissions(save);
 
     this.world = createWorld(Date.now() | 0);
@@ -135,32 +139,44 @@ export class Game {
         this.handle(step(this.world));
       }
     }
-    this.renderer.draw(this.world, skinById(this.save.skin), dt);
+    const inMenu = this.screen !== 'playing' && this.screen !== 'over' && this.screen !== 'revive';
+    this.renderer.draw(this.world, catById(this.save.skin), dt, inMenu);
     this.updateHud();
     requestAnimationFrame(this.frame);
   };
 
   private handle(events: GameEvent[]): void {
-    const skin = skinById(this.save.skin);
     for (const e of events) {
       if (e.type === 'release') this.feedback.release();
       else if (e.type === 'capture') {
         this.feedback.capture(e.combo);
-        this.renderer.burst(e.x, e.y, skin.trail, e.perfect ? 26 : 10);
-        this.renderer.popup(e.x, e.y + 30, e.perfect ? `${t('perfect')} +${e.points}` : `+${e.points}`, skin.color);
+        this.renderer.land(e.perfect);
+        this.renderer.burst(e.x, e.y, e.perfect ? '#fff' : '#ffd93d', e.perfect ? 26 : 10);
+        this.renderer.popup(
+          e.x,
+          e.y + 56,
+          e.perfect ? `${t('perfect')} +${e.points}` : `+${e.points}`,
+          e.perfect ? '#ffe14d' : '#fff',
+          e.perfect ? 26 : 22,
+        );
         if (e.perfect) this.renderer.addShake(5);
+        const room = roomIndex(this.world.score);
+        if (room > roomIndex(this.world.score - e.points)) {
+          this.renderer.popup(CONFIG.width / 2, e.y + 200, t(roomFor(this.world.score).name), '#fff', 40);
+        }
       } else if (e.type === 'fever') {
         this.feedback.fever();
-        this.renderer.popup(CONFIG.width / 2, this.world.spark.y + 90, t('fever'), '#ffe45e');
+        this.renderer.popup(CONFIG.width / 2, this.world.spark.y + 130, t('fever'), '#ff6fae', 40);
         this.renderer.addShake(10);
       } else if (e.type === 'shard') {
         this.feedback.shard();
-        this.renderer.burst(e.x, e.y, '#ffe45e', 8, 140);
-      } else if (e.type === 'break') this.renderer.burst(e.x, e.y, '#ff6b3d', 18);
+        this.renderer.burst(e.x, e.y, '#ffb627', 8, 140);
+      } else if (e.type === 'break') this.renderer.burst(e.x, e.y, '#ff5d6c', 22);
       else if (e.type === 'death') {
         this.feedback.death();
-        this.renderer.burst(e.x, e.y, skin.color, 50, 320);
-        this.renderer.addShake(18);
+        this.renderer.burst(e.x, e.y, e.cause === 'void' ? '#7ed3ff' : '#fff', 45, 340);
+        this.renderer.popup(e.x, e.y + 60, t(({ void: 'splash', mine: 'ouch', lost: 'lost' } as const)[e.cause]), '#fff', 36);
+        this.renderer.addShake(16);
         this.onDeath();
       }
     }
@@ -249,10 +265,17 @@ export class Game {
     const playing = this.screen === 'playing';
     this.hud.hidden = !playing;
     if (!playing) return;
-    const fever = this.world.feverLeft > 0;
-    const combo = fever ? `${t('fever')} 2x` : this.world.combo > 1 ? `COMBO ${this.world.combo}` : '';
-    this.hud.children[0].textContent = String(this.world.score);
-    this.hud.children[1].textContent = combo;
+    const w = this.world;
+    const combo = w.feverLeft > 0 ? `${t('fever')} 2x` : w.combo > 1 ? `KOMBO x${w.combo}` : '';
+    const set = (id: string, text: string) => {
+      const el = document.getElementById(id)!;
+      if (el.textContent !== text) el.textContent = text;
+    };
+    set('score', String(w.score));
+    set('combo', combo);
+    set('room', t(roomFor(w.score).name));
+    set('fish', String(this.save.shards + w.collected * 3));
+    document.getElementById('progress')!.style.width = `${((w.score % ROOM_SIZE) / ROOM_SIZE) * 100}%`;
   }
 
   private toast(message: string): void {
@@ -287,74 +310,99 @@ export class Game {
     );
   }
 
+  private portrait(cat: Cat, size: number, mood: Mood = 'normal', locked = false): HTMLElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size * 2;
+    canvas.className = locked ? 'portrait locked' : 'portrait';
+    canvas.style.width = canvas.style.height = `${size}px`;
+    const ctx = canvas.getContext('2d')!;
+    drawCat(ctx, cat, { x: size * 0.95, y: size, r: size * 0.56, mood, time: 1 });
+    return canvas;
+  }
+
+  private iconButton(name: Parameters<typeof icon>[0], label: string, action: () => void, cls = ''): HTMLElement {
+    const el = this.button('', action, `tile ${cls}`);
+    el.append(icon(name), h('span', {}, label));
+    return el;
+  }
+
   private view(screen: Exclude<Screen, 'playing'>): HTMLElement[] {
     const save = this.save;
-    const wallet = () => h('div', { class: 'wallet' }, `◆ ${save.shards}`);
-    const back = () => this.button(t('back'), () => this.toMenu(), 'primary');
-    const panel = (title: TextKey, ...children: HTMLElement[]) => [
-      wallet(),
-      h('div', { class: 'panel' }, h('h2', {}, t(title)), ...children),
-      h('div', { class: 'bottom' }, back()),
-    ];
+    const wallet = () => h('div', { class: 'wallet' }, icon('fish') as HTMLElement, String(save.shards));
+    const panel = (title: TextKey, ...children: HTMLElement[]) => {
+      const back = this.button('', () => this.toMenu(), 'round');
+      back.append(icon('back'));
+      return [h('header', {}, back, h('h2', {}, t(title)), wallet()), h('div', { class: 'panel' }, ...children)];
+    };
     const refresh = () => {
       this.persist();
       this.show(screen);
+    };
+    const nextCat = () => {
+      const missing = fishToNextCat(save);
+      return missing === null ? '' : missing === 0 ? t('catReady') : t('nextCat', missing);
     };
 
     switch (screen) {
       case 'menu': {
         const gift = giftState(save).available;
         const claimable = save.missions.some((m) => m.progress >= m.target);
+        const play = this.button(t('play'), () => this.start(false), 'green huge');
+        play.prepend(icon('play'));
+        const daily = this.button(
+          save.dailyDay === dayKey() ? `${t('daily')} · ${save.dailyBest}` : t('daily'),
+          () => this.start(true),
+          'orange',
+        );
+        daily.prepend(icon('calendar'));
         return [
-          wallet(),
-          h('div', { class: 'title' }, h('h1', {}, 'VOLTIK'), h('p', {}, t('tagline'))),
-          h('div', { class: 'tap-hint' }, t('play')),
+          h('div', { class: 'topbar' }, h('div', { class: 'pill' }, `★ ${save.best}`), wallet()),
+          h('div', { class: 'logo' }, h('h1', {}, 'YUMAK'), h('p', {}, t('tagline'))),
           h(
             'div',
             { class: 'bottom' },
-            h('p', { class: 'best' }, `${t('best')}: ${save.best}`),
-            this.button(
-              save.dailyDay === dayKey() ? `${t('daily')} · ${save.dailyBest}` : t('daily'),
-              () => this.start(true),
-              'accent',
-            ),
+            play,
+            daily,
             h(
               'nav',
               {},
-              this.button(t('shop'), () => this.show('shop')),
-              this.button(t('missions'), () => this.show('missions'), claimable ? 'dot' : ''),
-              this.button(t('gift'), () => this.show('gift'), gift ? 'dot' : ''),
-              this.button(t('settings'), () => this.show('settings')),
+              this.iconButton('cat', t('shop'), () => this.show('shop'), fishToNextCat(save) === 0 ? 'dot' : ''),
+              this.iconButton('list', t('missions'), () => this.show('missions'), claimable ? 'dot' : ''),
+              this.iconButton('gift', t('gift'), () => this.show('gift'), gift ? 'dot' : ''),
+              this.iconButton('gear', t('settings'), () => this.show('settings')),
             ),
           ),
         ];
       }
 
       case 'revive': {
-        const bar = h('div', { class: 'countdown' });
-        bar.addEventListener('animationend', () => {
+        const bar = h('div', { class: 'countdown' }, h('i'));
+        bar.firstElementChild!.addEventListener('animationend', () => {
           if (this.screen === 'revive' && !this.busy) this.finishRun();
         });
+        const rescue = this.button(
+          '',
+          () =>
+            void this.exclusive(async () => {
+              bar.remove();
+              if (await this.watchRewarded()) {
+                revive(this.world);
+                this.renderer.reset(this.world);
+                this.show('playing');
+              } else this.finishRun();
+            }),
+          'green huge',
+        );
+        rescue.append(icon('play'), h('span', {}, t('revive'), h('small', {}, t('watchAd'))));
         return [
-          h('div', { class: 'title' }, h('h1', {}, String(this.world.score))),
           h(
             'div',
-            { class: 'bottom' },
+            { class: 'modal' },
+            this.portrait(catById(save.skin), 120, 'wet'),
+            h('div', { class: 'big-score' }, String(this.world.score)),
             bar,
-            this.button(
-              `▶ ${t('revive')}`,
-              () =>
-                void this.exclusive(async () => {
-                  bar.remove();
-                  if (await this.watchRewarded()) {
-                    revive(this.world);
-                    this.renderer.reset(this.world);
-                    this.show('playing');
-                  } else this.finishRun();
-                }),
-              'primary',
-            ),
-            this.button(t('skip'), () => this.finishRun()),
+            rescue,
+            this.button(t('skip'), () => this.finishRun(), 'link'),
           ),
         ];
       }
@@ -362,14 +410,19 @@ export class Game {
       case 'over': {
         const { newBest, reward, doubled } = this.result;
         const bonus = runReward(this.summary());
+        const earned = h('div', { class: 'earned' }, icon('fish') as HTMLElement, `+${doubled ? reward * 2 : reward}`);
+        const menu = this.button(t('menu'), () => void this.leaveResults(() => this.toMenu()), 'link');
         return [
           wallet(),
           h(
             'div',
-            { class: 'title' },
-            h('p', {}, newBest ? t('newBest') : t('score')),
-            h('h1', {}, String(this.world.score)),
-            h('p', {}, `${t('best')}: ${save.best}  ·  +${doubled ? reward * 2 : reward} ◆`),
+            { class: 'modal' },
+            this.portrait(catById(save.skin), 110, newBest ? 'happy' : 'wet'),
+            h('div', { class: newBest ? 'ribbon gold' : 'ribbon' }, newBest ? t('newBest') : t('score')),
+            h('div', { class: 'big-score' }, String(this.world.score)),
+            h('p', {}, `${t('best')}: ${save.best}`),
+            earned,
+            h('p', { class: 'hint' }, nextCat()),
           ),
           h(
             'div',
@@ -385,42 +438,41 @@ export class Game {
                         refresh();
                       }
                     }),
-                  'accent',
+                  'orange',
                 )
               : null,
-            this.button(t('again'), () => void this.leaveResults(() => this.retry()), 'primary big'),
-            this.button(t('menu'), () => void this.leaveResults(() => this.toMenu())),
+            this.button(t('again'), () => void this.leaveResults(() => this.retry()), 'green huge'),
+            menu,
           ),
         ];
       }
 
       case 'shop': {
-        const skins = SKINS.map((skin) => {
-          const owned = save.owned.includes(skin.id);
-          const label =
-            save.skin === skin.id ? t('selected') : owned ? t('select') : skin.premium ? '★' : `◆ ${skin.price}`;
-          const dot = h('i', {});
-          dot.style.background = skin.color;
-          dot.style.boxShadow = `0 0 16px 6px ${skin.trail}`;
-          const locked = !owned && (skin.premium || save.shards < skin.price);
+        const cats = CATS.map((cat) => {
+          const owned = save.owned.includes(cat.id);
+          const selected = save.skin === cat.id;
+          const locked = !owned && (cat.premium || save.shards < cat.price);
+          const label = selected ? t('selected') : owned ? t('select') : cat.premium ? '★' : String(cat.price);
+          const action = this.button(
+            label,
+            () => {
+              if (buyOrSelectCat(save, cat.id)) refresh();
+            },
+            owned ? (selected ? 'green small' : 'blue small') : 'orange small',
+            locked,
+          );
+          if (!owned && !cat.premium) action.prepend(icon('fish'));
           return h(
             'div',
-            { class: 'card' },
-            dot,
-            h('span', {}, skin.name),
-            this.button(
-              label,
-              () => {
-                if (buyOrSelectSkin(save, skin.id)) refresh();
-              },
-              '',
-              locked,
-            ),
+            { class: selected ? 'card selected' : 'card' },
+            this.portrait(cat, 86, selected ? 'happy' : 'normal', !owned),
+            h('b', {}, t(cat.name)),
+            action,
           );
         });
         const products = (['remove_ads', 'starter_pack', 'shards_small', 'shards_large'] as ProductId[]).map((id) => {
           const bought =
-            (id === 'remove_ads' && save.removeAds) || (id === 'starter_pack' && save.owned.includes('comet'));
+            (id === 'remove_ads' && save.removeAds) || (id === 'starter_pack' && save.owned.includes('astro'));
           const label = PRODUCT_LABELS[id]();
           return this.button(
             bought ? `${label} ✓` : this.store.available ? label : `${label} · ${t('soon')}`,
@@ -431,11 +483,11 @@ export class Game {
                   refresh();
                 }
               }),
-            '',
+            'blue',
             bought || !this.store.available,
           );
         });
-        return panel('shop', h('div', { class: 'grid' }, ...skins), ...products);
+        return panel('shop', h('div', { class: 'grid' }, ...cats), ...products);
       }
 
       case 'missions':
@@ -445,18 +497,22 @@ export class Game {
             const key = ({ score: 'mScore', perfect: 'mPerfect', shard: 'mShard', fever: 'mFever', runs: 'mRuns' } as const)[
               m.kind
             ];
+            const fill = h('i');
+            fill.style.width = `${(m.progress / m.target) * 100}%`;
+            const claim = this.button(
+              String(m.reward),
+              () => {
+                if (claimMission(save, i)) refresh();
+              },
+              'green small',
+              m.progress < m.target,
+            );
+            claim.prepend(icon('fish'));
             return h(
               'div',
               { class: 'row' },
-              h('span', {}, t(key, m.target), h('small', {}, `${m.progress}/${m.target} · ◆ ${m.reward}`)),
-              this.button(
-                t('claim'),
-                () => {
-                  if (claimMission(save, i)) refresh();
-                },
-                '',
-                m.progress < m.target,
-              ),
+              h('div', {}, h('b', {}, t(key, m.target)), h('div', { class: 'meter' }, fill), h('small', {}, `${m.progress}/${m.target}`)),
+              claim,
             );
           }),
         );
@@ -472,9 +528,10 @@ export class Game {
               const done = i < state.day || (!state.available && i === state.day);
               return h(
                 'div',
-                { class: `card ${state.available && i === state.day ? 'today' : ''} ${done ? 'done' : ''}` },
+                { class: `card ${state.available && i === state.day ? 'selected' : ''} ${done ? 'done' : ''}` },
                 h('span', {}, `${t('day')} ${i + 1}`),
-                h('b', {}, `◆ ${amount}`),
+                icon('fish') as HTMLElement,
+                h('b', {}, String(amount)),
               );
             }),
           ),
@@ -483,22 +540,27 @@ export class Game {
             () => {
               if (claimGift(save)) refresh();
             },
-            'accent',
+            'green huge',
             !state.available,
           ),
         );
       }
 
       case 'settings': {
-        const toggle = (key: 'sound' | 'haptics') =>
-          this.button(`${t(key)}: ${t(save[key] ? 'on' : 'off')}`, () => {
-            save[key] = !save[key];
-            this.feedback[key] = save[key];
-            refresh();
-          });
-        const rows = [toggle('sound'), toggle('haptics')];
+        const toggle = (key: 'sound' | 'music' | 'haptics') =>
+          this.button(
+            `${t(key)}: ${t(save[key] ? 'on' : 'off')}`,
+            () => {
+              save[key] = !save[key];
+              if (key === 'music') this.feedback.setMusic(save.music);
+              else this.feedback[key] = save[key];
+              refresh();
+            },
+            save[key] ? 'green' : 'blue',
+          );
+        const rows = [toggle('sound'), toggle('music'), toggle('haptics')];
         if (this.ads.privacyOptionsRequired()) {
-          rows.push(this.button(t('privacy'), () => void this.ads.showPrivacyOptions()));
+          rows.push(this.button(t('privacy'), () => void this.ads.showPrivacyOptions(), 'blue'));
         }
         return panel('settings', ...rows);
       }

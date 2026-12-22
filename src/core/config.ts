@@ -6,7 +6,7 @@ export const CONFIG = {
   sparkRadius: 8,
 
   orbitRadius: 46,
-  orbitSpeedStart: 3.2,
+  orbitSpeedStart: 3.5,
   orbitSpeedMax: 5.0,
   flightSpeed: 720,
   maxFlightTime: 1.6,
@@ -16,10 +16,10 @@ export const CONFIG = {
   feverCaptureBonus: 14,
   perfectDistance: 13,
 
-  voidStartSpeed: 14,
+  voidStartSpeed: 15,
   voidMaxSpeed: 62,
-  voidStartLag: 330,
-  voidMaxLag: 420,
+  voidStartLag: 235,
+  voidMaxLag: 255,
   feverVoidFactor: 0.35,
   /** İlk zıplamaya kadar boşluk yükselmez. */
   voidGraceCaptures: 1,
@@ -30,9 +30,9 @@ export const CONFIG = {
   /** Zorluk 0'dan 1'e bu skorda ulaşır. */
   difficultyFullScore: 120,
 
-  movingFromIndex: 10,
-  fragileFromIndex: 18,
-  minesFromIndex: 26,
+  movingFromIndex: 6,
+  fragileFromIndex: 11,
+  minesFromIndex: 16,
   fragileTime: 2.4,
   mineRadius: 11,
 } as const;

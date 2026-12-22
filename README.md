@@ -1,8 +1,8 @@
-# Voltik
+# Yumak
 
-Tek parmakla oynanan, hızlı, neon temalı bir yörünge atlama oyunu (çalışma adı).
+Tek parmakla oynanan hızlı bir kedi kaçış oyunu (çalışma adı).
 
-**Dokun → kıvılcım yörüngeden fırlar → bir sonraki çekirdeği yakala.** Yavaş kalırsan alttan yükselen boşluk yutar. Merkeze yakın geçersen *tam isabet*; art arda 5 tanesi *fever* başlatır.
+Evi su basıyor, kedi ıslanmaktan nefret ediyor. **Dokun → kedi yumaktan fırlar → sonrakine tutun**, balık topla, üst odalara kaç. Merkeze yakın geçersen *tam isabet*; art arda 5 tanesi *Çılgın Kedi* modunu başlatır.
 
 ## Çalıştırma
 
@@ -23,16 +23,16 @@ npm run android:sync
 cd android && ./gradlew assembleDebug   # JDK 21 ve Android SDK gerekir
 ```
 
-Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `voltik-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma kapalıdır.
+Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *CI* çalışması → `yumak-debug-apk`. Bu APK yalnızca Google **test reklamları** gösterir; satın alma kapalıdır.
 
 ## Yapı
 
 | Klasör | İçerik |
 |---|---|
 | `src/core` | Oyun mantığı: deterministik, DOM'suz, testli |
-| `src/meta` | Kayıt, görevler, hediye, kostümler, dil (TR/EN) |
+| `src/meta` | Kayıt, görevler, hediye, kediler, odalar, dil (TR/EN) |
 | `src/services` | Reklam, satın alma, ses ve titreşim |
-| `src/render`, `src/app.ts` | Canvas çizimi ve ekranlar |
+| `src/render`, `src/app.ts` | Kodla üretilen çizimler ve ekranlar |
 | `android` | Capacitor Android projesi |
 
 ## Belgeler
@@ -47,4 +47,4 @@ Kurulum yapmadan denemek için: GitHub **Actions** sekmesi → son başarılı *
 
 Commit etmeden önce: imza anahtarı (`*.jks`, `*.keystore`), `.env*`, `google-services.json`, servis hesabı dosyaları ve kişisel bilgiler depoya **girmez** (`.gitignore` bunları dışarıda tutar; yine de kontrol et).
 
-Ayrıntılı haklar için [LICENSE](LICENSE).
+Yazı tipi: Fredoka (SIL Open Font License). Ayrıntılı haklar için [LICENSE](LICENSE).

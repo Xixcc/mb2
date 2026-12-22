@@ -1,4 +1,4 @@
-package com.xixcc.voltik;
+package com.xixcc.yumak;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

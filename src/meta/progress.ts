@@ -1,5 +1,5 @@
 import type { Mission, SaveData } from './save';
-import { SKINS } from './skins';
+import { CATS } from './skins';
 
 export interface RunSummary {
   score: number;
@@ -95,8 +95,14 @@ export function claimGift(save: SaveData, today: Date = new Date()): number {
   return amount;
 }
 
-export function buyOrSelectSkin(save: SaveData, id: string): boolean {
-  const skin = SKINS.find((s) => s.id === id);
+/** Sıradaki alınabilir kedi için kaç balık eksik? Hepsi alındıysa null. */
+export function fishToNextCat(save: SaveData): number | null {
+  const next = CATS.filter((c) => !c.premium && !save.owned.includes(c.id)).sort((a, b) => a.price - b.price)[0];
+  return next ? Math.max(0, next.price - save.shards) : null;
+}
+
+export function buyOrSelectCat(save: SaveData, id: string): boolean {
+  const skin = CATS.find((c) => c.id === id);
   if (!skin) return false;
   if (!save.owned.includes(id)) {
     if (skin.premium || save.shards < skin.price) return false;
