@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { perksFor } from '../src/meta/catalog';
-import { applyShift, buyOrSelectAwning, buyUpgrade, claimGift, claimMission, fillMissions, giftState } from '../src/meta/progress';
+import { VENUES, perksFor } from '../src/meta/catalog';
+import { applyShift, buyOrSelectAwning, buyUpgrade, claimGift, claimMission, fillMissions, giftState, moveVenue } from '../src/meta/progress';
 import { defaultSave, parseSave } from '../src/meta/save';
 import { shouldShowInterstitial, type AdContext } from '../src/services/adPolicy';
 import { grantProduct } from '../src/services/iap';
@@ -67,4 +67,19 @@ describe('reklam politikası', () => {
   it.each<Partial<AdContext>>([
     { totalRuns: 2 }, { runsSinceAd: 2 }, { msSinceAd: 30_000 }, { runSeconds: 3 }, { removeAds: true }, { watchedRewarded: true },
   ])('göstermez: %o', (change) => expect(shouldShowInterstitial({ ...ok, ...change })).toBe(false));
+});
+
+describe('mekân', () => {
+  it('sırayla, gün ve jeton yeterse taşınılır; kazanç ve sabır artar', () => {
+    const save = defaultSave();
+    save.coins = 10000;
+    expect(moveVenue(save)).toBe(false);
+    save.day = 4;
+    expect(moveVenue(save)).toBe(true);
+    expect(save.venue).toBe(1);
+    expect(save.coins).toBe(10000 - VENUES[1].price);
+    expect(moveVenue(save)).toBe(false);
+    expect(perksFor({}, 3).tipBonus).toBeGreaterThan(perksFor({}, 1).tipBonus);
+    expect(parseSave(JSON.stringify(save)).venue).toBe(1);
+  });
 });

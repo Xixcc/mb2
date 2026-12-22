@@ -58,6 +58,16 @@ Temel zorluk sabittir; oyuncu ilerledikçe kazandığı jetonla işi kolaylaşt�
 
 Gün başına kazanç yaklaşık 150-450 jetondur; ekibin tamamı birkaç haftalık oynanışa yayılır.
 
+## Gelişme: dükkân büyüyor
+Sırayla taşınılır; her aşamada sahne, tezgâh ve ana ekran değişir.
+
+| Mekân | Gün | Fiyat | Kazanç | Sabır |
+|---|---|---|---|---|
+| Seyyar Araba | 1 | - | - | - |
+| Büfe | 4 | 500 | +%20 | +%5 |
+| Dükkân | 9 | 1800 | +%45 | +%10 |
+| Restoran | 15 | 4500 | +%80 | +%15 |
+
 ## Zorluk eğrisi
 Aşağıdaki oranlar ekipsiz oyun içindir.
 

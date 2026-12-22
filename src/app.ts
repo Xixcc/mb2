@@ -21,7 +21,9 @@ import {
   type Shift,
   type ShiftEvent,
 } from './core/shift';
-import { AWNINGS, BOOSTERS, UPGRADES, affordable, awningById, perksFor, type Upgrade } from './meta/catalog';
+import {
+  AWNINGS, BOOSTERS, UPGRADES, VENUES, affordable, awningById, nextVenue, perksFor, venueAt, type Upgrade,
+} from './meta/catalog';
 import { t, type TextKey } from './meta/i18n';
 import {
   GIFT_REWARDS,
@@ -35,6 +37,7 @@ import {
   dayKey,
   fillMissions,
   giftState,
+  moveVenue,
 } from './meta/progress';
 import { writeSave, type SaveData } from './meta/save';
 import { shouldShowInterstitial } from './services/adPolicy';
@@ -153,7 +156,7 @@ export class Game {
 
   private start(night: boolean): void {
     const seed = night ? seedFromString(dayKey()) : Date.now() | 0;
-    this.shift = createShift(this.save.day, seed, perksFor(this.save.upgrades), night);
+    this.shift = createShift(this.save.day, seed, perksFor(this.save.upgrades, this.save.venue), night);
     this.watchedRewarded = false;
     this.stage = null;
     this.show('play');
@@ -573,6 +576,7 @@ export class Game {
     this.screenShownAt = performance.now();
     this.last = 0;
     this.root.dataset.screen = screen;
+    this.root.dataset.venue = String(this.save.venue);
     if (screen !== 'play' && screen !== 'pause') this.root.classList.remove('fever');
     this.root.querySelector('.overlay')?.remove();
 
@@ -631,9 +635,11 @@ export class Game {
       case 'home': {
         const gift = giftState(save).available;
         const claimable = save.missions.some((m) => m.progress >= m.target);
-        const canBuy = UPGRADES.some((u) => affordable(u, save.upgrades, save.day, save.coins));
+        const venueNext = nextVenue(save.venue);
+        const canMove = venueNext !== undefined && save.day >= venueNext.day && save.coins >= venueNext.price;
+        const canBuy = canMove || UPGRADES.some((u) => affordable(u, save.upgrades, save.day, save.coins));
         const hired = UPGRADES.filter((u) => u.group !== 'shop' && (save.upgrades[u.id] ?? 0) > 0);
-        const upcoming = UPGRADES.filter((u) => u.day > save.day).sort((a, b) => a.day - b.day)[0];
+        const upcoming = [...UPGRADES, ...VENUES].filter((u) => u.day > save.day).sort((a, b) => a.day - b.day)[0];
         const awning = awningById(save.awning);
         const stripes = h('div', { class: 'awning' });
         stripes.style.setProperty('--a', awning.a);
@@ -653,7 +659,7 @@ export class Game {
         night.prepend(icon('moon'));
         return [
           h('div', { class: 'topbar' }, h('div', { class: 'pill' }, art(icon('star')), t('best', save.nightBest)), wallet()),
-          h('div', { class: 'sign' }, h('h1', {}, 'DÜRÜMCÜ'), h('p', {}, t('tagline'))),
+          h('div', { class: 'sign' }, h('h1', {}, 'DÜRÜMCÜ'), h('p', {}, t(venueAt(save.venue).name))),
           stripes,
           h(
             'div',
@@ -662,6 +668,7 @@ export class Game {
             art(spit()),
             art(person('amca', 'happy')),
           ),
+          h('div', { class: 'front' }),
           h('div', { class: 'team' }, ...hired.map((u) => upgradeArt(u.id))),
           h(
             'div',
@@ -747,7 +754,11 @@ export class Game {
         const fresh = !s.endless && won ? INGREDIENTS.filter((i) => unlockDay(i) === save.day) : [];
         const next = () => this.start(s.endless);
         const arrived = !s.endless && won ? UPGRADES.filter((u) => u.day > 1 && u.day === save.day) : [];
-        const canGrow = UPGRADES.some((u) => u.group !== 'shop' && affordable(u, save.upgrades, save.day, save.coins));
+        const venueNext = nextVenue(save.venue);
+        const newVenue = !s.endless && won && venueNext?.day === save.day ? venueNext : null;
+        const canGrow =
+          (venueNext !== undefined && save.day >= venueNext.day && save.coins >= venueNext.price) ||
+          UPGRADES.some((u) => u.group !== 'shop' && affordable(u, save.upgrades, save.day, save.coins));
         return [
           wallet(),
           h(
@@ -761,6 +772,7 @@ export class Game {
             fresh.length
               ? h('div', { class: 'unlock' }, h('b', {}, t('newItem')), ...fresh.map((i) => art(food(i))))
               : null,
+            newVenue ? h('div', { class: 'unlock' }, h('b', {}, t('newVenue', t(newVenue.name)))) : null,
             ...arrived.map((u) => h('div', { class: 'unlock' }, upgradeArt(u.id), h('b', {}, t('newCrew', t(u.name))))),
           ),
           h(
@@ -792,6 +804,38 @@ export class Game {
       }
 
       case 'shop': {
+        const places = VENUES.map((v, i) => {
+          const owned = i <= save.venue;
+          const isNext = i === save.venue + 1;
+          const locked = save.day < v.day;
+          const preview = h('div', { class: 'venue-art' });
+          preview.dataset.v = String(i);
+          let action: HTMLElement;
+          if (owned) action = h('b', { class: 'tick' }, i === save.venue ? '★' : '✓');
+          else {
+            action = this.button(
+              locked ? t('opensDay', v.day) : String(v.price),
+              () => {
+                if (!moveVenue(save)) return;
+                this.persist();
+                this.show('home');
+                this.toast(t(v.moved));
+                this.feedback.fever();
+              },
+              'green small',
+              !isNext || locked || save.coins < v.price,
+            );
+            if (!locked) action.prepend(icon('coin'));
+          }
+          const perk = t('vPerk', Math.round(v.tip * 100), Math.round(v.patience * 100));
+          return h(
+            'div',
+            { class: `row venue ${!owned && !isNext ? 'locked' : ''}` },
+            preview,
+            h('div', {}, h('b', {}, t(v.name)), h('small', {}, perk)),
+            action,
+          );
+        });
         const card = (u: Upgrade) => {
           const level = save.upgrades[u.id] ?? 0;
           const price = u.prices[level];
@@ -879,6 +923,8 @@ export class Game {
         });
         return panel(
           'dukkan',
+          h('h3', {}, t('venue')),
+          ...places,
           h('h3', {}, t('crew')),
           ...group('crew'),
           h('h3', {}, t('kitchen')),

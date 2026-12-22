@@ -24,12 +24,33 @@ export const UPGRADES: readonly Upgrade[] = [
   { id: 'knife', group: 'shop', name: 'uKnife', desc: 'uKnifeD', day: 1, prices: [350, 800] },
 ];
 
-export function perksFor(levels: Record<string, number>): Perks {
+/** Dükkânın büyüme aşamaları; sırayla taşınılır. */
+export interface Venue {
+  name: TextKey;
+  /** "... taşındın" kutlaması. */
+  moved: TextKey;
+  day: number;
+  price: number;
+  tip: number;
+  patience: number;
+}
+
+export const VENUES: readonly Venue[] = [
+  { name: 'vCart', moved: 'vCart', day: 1, price: 0, tip: 0, patience: 0 },
+  { name: 'vKiosk', moved: 'movedKiosk', day: 4, price: 500, tip: 0.2, patience: 0.05 },
+  { name: 'vShop', moved: 'movedShop', day: 9, price: 1800, tip: 0.45, patience: 0.1 },
+  { name: 'vRestaurant', moved: 'movedRestaurant', day: 15, price: 4500, tip: 0.8, patience: 0.15 },
+];
+
+export const venueAt = (level: number): Venue => VENUES[Math.max(0, Math.min(level, VENUES.length - 1))];
+export const nextVenue = (level: number): Venue | undefined => VENUES[level + 1];
+
+export function perksFor(levels: Record<string, number>, venue = 0): Perks {
   const level = (id: Upgrade['id']) => levels[id] ?? 0;
   const pick = (values: number[], id: Upgrade['id']) => values[Math.min(level(id), values.length - 1)];
   return {
-    patienceBonus: level('stool') * 0.1,
-    tipBonus: level('sign') * 0.15,
+    patienceBonus: level('stool') * 0.1 + venueAt(venue).patience,
+    tipBonus: level('sign') * 0.15 + venueAt(venue).tip,
     extraHearts: level('heart'),
     feverComboCut: level('knife'),
     helperWork: pick([0, 10, 7.5, 5], 'cirak'),

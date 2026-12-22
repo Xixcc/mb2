@@ -12,6 +12,8 @@ export interface SaveData {
   coins: number;
   /** Sıradaki oynanacak gün. */
   day: number;
+  /** Dükkânın büyüme aşaması (VENUES sırası). */
+  venue: number;
   nightBest: number;
   nightDay: string;
   nightToday: number;
@@ -35,6 +37,7 @@ export function defaultSave(): SaveData {
     version: 1,
     coins: 0,
     day: 1,
+    venue: 0,
     nightBest: 0,
     nightDay: '',
     nightToday: 0,
