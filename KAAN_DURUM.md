@@ -13,7 +13,9 @@ Son güncelleme: 2026-12-23
 ## Bekleyenler (çıkıştan önce)
 
 - İlk açılış kalabalık (5 menü, yıldız, gece modu, hediye); G-002 sonucuna göre ele alınacak | Kaynak: Kaan
-- Uyum değerlendirmesi: çizgi film görseli + reklam + 13+ beyanı, veri güvenliği formu, isim | Kaynak: Kaan (Burak'a verilecek)
+- **BLOCKER:** uygulama içi gizlilik bağlantısı yok, privacy.html boşlukları dolu değil | Kaynak: Burak (docs/UYUM.md #1)
+- Açık kaynak lisans ekranı; reklam içerik derecesi sınırı | Kaynak: Burak #2, #3
+- Veri güvenliği formu, KVKK sorusu (avukat), vergi (mali müşavir), mağazada görünecek adres, isim sorgusu | Kaynak: Burak #4-#8
 - Çökme ve elde tutma ölçümü yok; hangi araçla ölçüleceği seçilmeli | Kaynak: Kaan
 - Satın alma, gerçek reklam ve Release iş akışı hiç çalıştırılmadı | Kaynak: Kaan
 - Gizlilik sayfasındaki boş alanlar, imza anahtarı, AdMob kimlikleri | Kaynak: Kaan
@@ -33,3 +35,4 @@ Son güncelleme: 2026-12-23
 
 - 2026-12-23 | G-001 | Jet servis hedefi ve sipariş okunurluğu | Doğrulama: sanal oyuncu testi 1-30. günlerde en az %40; 320x568 ekranda simge en az 28 px (tarayıcıda ölçüldü, gerçek telefonda değil)
 - 2026-12-23 | G-003 | Açılım temposu | Doğrulama: testler; açılımlar 33. güne kadar, her şey sanal oyuncuda 44. günde; kazanma oranı değişmedi
+- 2026-12-23 | G-004 | Uyum ön değerlendirmesi | Doğrulama: docs/UYUM.md (kod ve paketler incelendi; web kaynakları yalnızca arama özeti)
