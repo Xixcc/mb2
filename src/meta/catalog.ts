@@ -6,23 +6,41 @@ export interface Upgrade {
   group: 'crew' | 'kitchen' | 'shop';
   name: TextKey;
   desc: TextKey;
-  /** Kaçıncı günde satışa çıkar. */
-  day: number;
+  /** Her seviyenin satışa çıktığı gün. */
+  days: readonly number[];
   /** Her seviyenin fiyatı. */
   prices: readonly number[];
 }
 
 export const UPGRADES: readonly Upgrade[] = [
-  { id: 'cirak', group: 'crew', name: 'uCirak', desc: 'uCirakD', day: 3, prices: [250, 700, 1500] },
-  { id: 'cayci', group: 'crew', name: 'uCayci', desc: 'uCayciD', day: 5, prices: [450, 1100] },
-  { id: 'izgaraci', group: 'crew', name: 'uIzgaraci', desc: 'uIzgaraciD', day: 6, prices: [700] },
-  { id: 'ocak', group: 'kitchen', name: 'uOcak', desc: 'uOcakD', day: 4, prices: [300, 800] },
-  { id: 'doner', group: 'kitchen', name: 'uDoner', desc: 'uDonerD', day: 7, prices: [900] },
-  { id: 'stool', group: 'shop', name: 'uStool', desc: 'uStoolD', day: 1, prices: [120, 300, 700] },
-  { id: 'sign', group: 'shop', name: 'uSign', desc: 'uSignD', day: 1, prices: [150, 400, 900] },
-  { id: 'heart', group: 'shop', name: 'uHeart', desc: 'uHeartD', day: 1, prices: [500] },
-  { id: 'knife', group: 'shop', name: 'uKnife', desc: 'uKnifeD', day: 1, prices: [350, 800] },
+  { id: 'cirak', group: 'crew', name: 'uCirak', desc: 'uCirakD', days: [3, 13, 26], prices: [250, 1500, 5000] },
+  { id: 'cayci', group: 'crew', name: 'uCayci', desc: 'uCayciD', days: [8, 22], prices: [900, 3500] },
+  { id: 'izgaraci', group: 'crew', name: 'uIzgaraci', desc: 'uIzgaraciD', days: [17], prices: [2500] },
+  { id: 'ocak', group: 'kitchen', name: 'uOcak', desc: 'uOcakD', days: [6, 19], prices: [500, 2500] },
+  { id: 'doner', group: 'kitchen', name: 'uDoner', desc: 'uDonerD', days: [28], prices: [5000] },
+  { id: 'stool', group: 'shop', name: 'uStool', desc: 'uStoolD', days: [1, 11, 24], prices: [120, 900, 3500] },
+  { id: 'sign', group: 'shop', name: 'uSign', desc: 'uSignD', days: [2, 15, 33], prices: [150, 1500, 6000] },
+  { id: 'heart', group: 'shop', name: 'uHeart', desc: 'uHeartD', days: [10], prices: [1200] },
+  { id: 'knife', group: 'shop', name: 'uKnife', desc: 'uKnifeD', days: [9, 31], prices: [800, 4500] },
 ];
+
+export interface Unlock {
+  name: TextKey;
+  day: number;
+  /** 1'den başlar; mekânda 1. */
+  level: number;
+  upgrade?: Upgrade;
+}
+
+/** Gün sırasına göre bütün açılımlar (1. günde zaten açık olanlar hariç). */
+export function unlocks(): Unlock[] {
+  return [
+    ...UPGRADES.flatMap((u) => u.days.map((day, i) => ({ name: u.name, day, level: i + 1, upgrade: u }))),
+    ...VENUES.map((v) => ({ name: v.name, day: v.day, level: 1 })),
+  ]
+    .filter((x) => x.day > 1)
+    .sort((a, b) => a.day - b.day);
+}
 
 /** Dükkânın büyüme aşamaları; sırayla taşınılır. */
 export interface Venue {
@@ -37,9 +55,9 @@ export interface Venue {
 
 export const VENUES: readonly Venue[] = [
   { name: 'vCart', moved: 'vCart', day: 1, price: 0, tip: 0, patience: 0 },
-  { name: 'vKiosk', moved: 'movedKiosk', day: 4, price: 500, tip: 0.2, patience: 0.05 },
-  { name: 'vShop', moved: 'movedShop', day: 9, price: 1800, tip: 0.45, patience: 0.1 },
-  { name: 'vRestaurant', moved: 'movedRestaurant', day: 15, price: 4500, tip: 0.8, patience: 0.15 },
+  { name: 'vKiosk', moved: 'movedKiosk', day: 5, price: 600, tip: 0.2, patience: 0.05 },
+  { name: 'vShop', moved: 'movedShop', day: 14, price: 4000, tip: 0.45, patience: 0.1 },
+  { name: 'vRestaurant', moved: 'movedRestaurant', day: 30, price: 12000, tip: 0.8, patience: 0.15 },
 ];
 
 export const venueAt = (level: number): Venue => VENUES[Math.max(0, Math.min(level, VENUES.length - 1))];
@@ -63,7 +81,7 @@ export function perksFor(levels: Record<string, number>, venue = 0): Perks {
 }
 
 export const affordable = (u: Upgrade, levels: Record<string, number>, day: number, coins: number): boolean =>
-  day >= u.day && (u.prices[levels[u.id] ?? 0] ?? Infinity) <= coins;
+  day >= (u.days[levels[u.id] ?? 0] ?? Infinity) && (u.prices[levels[u.id] ?? 0] ?? Infinity) <= coins;
 
 export interface Awning {
   id: string;

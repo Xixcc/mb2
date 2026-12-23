@@ -215,3 +215,17 @@ describe('ekmek arası ve hedefler', () => {
     expect(Object.values(s.faces).reduce((a, b) => a + b, 0)).toBe(s.served);
   });
 });
+
+describe('yıldız hedefi ulaşılabilirliği', () => {
+  it('orta hızda oyuncu her günün üçüncü hedefini en az %40 tutturur', () => {
+    for (let day = 1; day <= 30; day++) {
+      let met = 0;
+      for (let seed = 1; seed <= 30; seed++) {
+        const s = createShift(day, seed * 977);
+        play(s, 0.8);
+        met += Number(metGoals(s)[2]);
+      }
+      expect.soft(met / 30, `gün ${day}`).toBeGreaterThanOrEqual(0.4);
+    }
+  });
+});

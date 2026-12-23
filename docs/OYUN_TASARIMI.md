@@ -41,6 +41,7 @@ Ateş işaretli müşteri dürümü kızarmış ister. Ana düğme "Izgaraya at"
 | 4 | Acı sos, Gece Mesaisi açılır |
 | 5 | VIP müşteri |
 | 6 | Ayran |
+| 7 | Ekmek arası |
 | 8 | Biber |
 
 Sayılar `src/core/config.ts` içindedir.
@@ -50,26 +51,27 @@ Temel zorluk sabittir; oyuncu ilerledikçe kazandığı jetonla işi kolaylaşt�
 
 | Gün | Açılan | Etkisi | Fiyat |
 |---|---|---|---|
-| 3 | Çırak (3 seviye) | Bir siparişi kendi hazırlar; o müşteri beklemeye razı olur | 250 / 700 / 1500 |
-| 4 | Turbo ocak (2) | Izgara daha hızlı | 300 / 800 |
-| 5 | Çaycı (2) | Sabrı yarının altına inene çay götürür | 450 / 1100 |
-| 6 | Izgara ustası | Pişeni verir, hiçbir şey yanmaz | 700 |
-| 7 | Döner makinesi | Her dürüm etiyle hazır gelir | 900 |
+| 3 / 13 / 26 | Çırak 1-3 | Izgaradaki dürümü servis eder, gittikçe hızlanır | 250 / 1500 / 5000 |
+| 8 / 22 | Çaycı 1-2 | Bekleyen müşteriye çay verir | 900 / 3500 |
+| 17 | Izgaracı | Dürüm yanmaz, tam çıtır kalır | 2500 |
+| 6 / 19 | Güçlü ocak 1-2 | Daha hızlı pişirme | 500 / 2500 |
+| 28 | Büyük döner | Et hazır gelir | 5000 |
+| 1 / 11 / 24 | Rahat tabure 1-3 | Sabır +%10 | 120 / 900 / 3500 |
+| 2 / 15 / 33 | Işıklı tabela 1-3 | Bahşiş +%15 | 150 / 1500 / 6000 |
+| 10 | Yedek can | +1 can | 1200 |
+| 9 / 31 | Keskin bıçak 1-2 | Usta modu daha erken | 800 / 4500 |
 
-Gün başına kazanç yaklaşık 150-450 jetondur; ekibin tamamı birkaç haftalık oynanışa yayılır.
-
-## Gelişme: dükkân büyüyor
-Sırayla taşınılır; her aşamada sahne, tezgâh ve ana ekran değişir.
+Her seviyenin kendi açılma günü vardır; 1. günden 33. güne kadar en fazla 3 günde bir yenilik çıkar. Sanal oyuncu (0,8 sn, her günü bir kez, tekrar ve reklamsız) her şeyi 44. günde alır; tekrar oynayan ya da reklamla kazancı katlayan daha erken alır.
 
 | Mekân | Gün | Fiyat | Kazanç | Sabır |
 |---|---|---|---|---|
 | Seyyar Araba | 1 | - | - | - |
-| Büfe | 4 | 500 | +%20 | +%5 |
-| Dükkân | 9 | 1800 | +%45 | +%10 |
-| Restoran | 15 | 4500 | +%80 | +%15 |
+| Büfe | 5 | 600 | +%20 | +%5 |
+| Dükkân | 14 | 4000 | +%45 | +%10 |
+| Restoran | 30 | 12000 | +%80 | +%15 |
 
 ## Yıldızlar ve harita
-Her günün üç hedefi: günü bitir, kimseyi kaçırma ve güne göre değişen bir hedef (jet servis, hatasız sipariş ya da çıtır dürüm). Haritadan eski günler tekrar oynanır; gün ilerlemez, yıldız ve jeton kazanılır. Her 9 yıldız bir sandık açar (150, 200, 250... jeton).
+Her günün üç hedefi: günü bitir, kimseyi kaçırma ve güne göre değişen bir hedef (4 jet servis, hatasız sipariş ya da 2 çıtır dürüm). Haritadan eski günler tekrar oynanır; gün ilerlemez, yıldız ve jeton kazanılır. Her 9 yıldız bir sandık açar (150, 200, 250... jeton).
 
 ## Müdavimler
 Yedi yüzün her biri adı olan bir müdavim. 8, 30 ve 80 serviste dostluk artar: jeton (60, 150, 400) ve yeni bir replik.

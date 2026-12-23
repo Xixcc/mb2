@@ -7,14 +7,12 @@ Aşama: MVP (yayın hazırlığı dosyaları depoda, mağazaya yüklenmedi)
 Son güncelleme: 2026-12-23
 
 ## Aktif görevler (en fazla 3)
-Üçü de Kaan önerisi; kullanıcı onayı bekliyor.
 
-- [ ] G-001 | "Jet servis" yıldız hedefi ve küçük ekranda sipariş okunurluğu | Ajan: Mert | Tur: 0/2 | Bitti: 0,8 sn tempolu sanal oyuncu her günde 3. hedefi en az %40 tutturuyor; 320 px ekranda sipariş simgesi en az 24 px | Uyum: gerekmiyor
-- [ ] G-002 | Gerçek telefonda 5 kişiyle oynatma | Ajan: Emre | Tur: 0/2 | Bitti: 5 kişi 15'er dakika oynadı; nerede takıldıkları ve tekrar açıp açmadıkları yazıldı | Uyum: gerekmiyor
-- [ ] G-003 | Açılımları ve fiyatları uzun vadeye yay | Ajan: Selin | Tur: 0/2 | Bitti: yeni açılımlar en az 30. güne kadar sürüyor; her şey 35. günden önce alınamıyor | Uyum: gerekmiyor
+- [ ] G-002 | Gerçek telefonda 5 kişiyle oynatma (kullanıcı yapacak; kılavuz: docs/OYNATMA_TESTI.md) | Ajan: Emre | Tur: 1/2 | Bitti: 5 kişi 15'er dakika oynadı; nerede takıldıkları ve tekrar açıp açmadıkları yazıldı | Uyum: gerekmiyor
 
 ## Bekleyenler (çıkıştan önce)
 
+- İlk açılış kalabalık (5 menü, yıldız, gece modu, hediye); G-002 sonucuna göre ele alınacak | Kaynak: Kaan
 - Uyum değerlendirmesi: çizgi film görseli + reklam + 13+ beyanı, veri güvenliği formu, isim | Kaynak: Kaan (Burak'a verilecek)
 - Çökme ve elde tutma ölçümü yok; hangi araçla ölçüleceği seçilmeli | Kaynak: Kaan
 - Satın alma, gerçek reklam ve Release iş akışı hiç çalıştırılmadı | Kaynak: Kaan
@@ -28,8 +26,10 @@ Son güncelleme: 2026-12-23
 ## Kararlar
 
 - 2026-12-22 | Tür: hızlı servis (zıplama oyunu bırakıldı) | kullanıcı seçimi
+- 2026-12-23 | Üç görev (G-001..G-003) onaylandı | kullanıcı: "bütün görevleri hallet"
 - 2026-12-22 | İlerledikçe oyunu kolaylaştıran ekip ve büyüyen dükkân | kullanıcı isteği
 
 ## Tamamlananlar
 
-- Henüz bu dosya üzerinden kapatılan görev yok.
+- 2026-12-23 | G-001 | Jet servis hedefi ve sipariş okunurluğu | Doğrulama: sanal oyuncu testi 1-30. günlerde en az %40; 320x568 ekranda simge en az 28 px (tarayıcıda ölçüldü, gerçek telefonda değil)
+- 2026-12-23 | G-003 | Açılım temposu | Doğrulama: testler; açılımlar 33. güne kadar, her şey sanal oyuncuda 44. günde; kazanma oranı değişmedi

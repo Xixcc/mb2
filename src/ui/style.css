@@ -254,7 +254,9 @@ h3 { color: #ffce3a; font-size: 18px; }
   .play .awning { display: none; }
   .street { min-height: 0; }
   .order { min-height: 30px; }
-  .order span { width: 22%; }
+  .order { padding: 2px; gap: 0; }
+  .order span { width: 33%; min-width: 24px; }
+  .portrait { flex-basis: 64px; }
   .counter { height: 68px; min-height: 68px; padding: 3px; }
   .item { height: 48px; min-height: 48px; padding-bottom: 5px; font-size: 11px; }
   .pad { gap: 5px; }

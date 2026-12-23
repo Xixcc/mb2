@@ -1,6 +1,5 @@
 /** Günün üç hedefi (yıldızlar), müdavimler ve başarımlar. */
 import { FACES, type Face, type Shift } from '../core/shift';
-import { dayPlan } from '../core/config';
 import type { TextKey } from './i18n';
 import type { SaveData } from './save';
 
@@ -10,9 +9,12 @@ export interface Goal {
   target: number;
 }
 
+const FAST_GOAL = 4;
+
 export function goalsFor(day: number): Goal[] {
   const third = (['fast', 'clean', 'crispy'] as const)[day === 1 ? 0 : day % 3];
-  const target = third === 'fast' ? Math.ceil(dayPlan(day).customers * 0.6) : third === 'crispy' ? 2 : 0;
+  // Jet servis sayısı müşteri sayısıyla değil oyuncunun hızıyla artar; eşik bu yüzden sabit.
+  const target = third === 'fast' ? FAST_GOAL : third === 'crispy' ? 2 : 0;
   return [{ id: 'finish', target: 0 }, { id: 'noLoss', target: 0 }, { id: third, target }];
 }
 

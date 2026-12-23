@@ -23,7 +23,8 @@ import {
   type ShiftEvent,
 } from './core/shift';
 import {
-  AWNINGS, BOOSTERS, UPGRADES, VENUES, affordable, awningById, nextVenue, perksFor, venueAt, type Upgrade,
+  AWNINGS, BOOSTERS, UPGRADES, VENUES, affordable, awningById, nextVenue, perksFor, unlocks, venueAt,
+  type Unlock, type Upgrade,
 } from './meta/catalog';
 import { t, type TextKey } from './meta/i18n';
 import {
@@ -72,6 +73,8 @@ const goalText = (g: Goal): string => t(GOAL_TEXT[g.id], g.target);
 const FACE_KEY = (face: Face) => (face[0].toUpperCase() + face.slice(1)) as Capitalize<Face>;
 const regularName = (face: Face): string => t(`r${FACE_KEY(face)}`);
 const regularLine = (face: Face, level: number): string => t(`s${FACE_KEY(face)}${level as 1 | 2 | 3}`);
+
+const unlockName = (u: Unlock): string => (u.level > 1 ? `${t(u.name)} ${u.level}` : t(u.name));
 
 type Screen = 'home' | 'play' | 'pause' | 'revive' | 'end' | 'shop' | 'map' | 'book' | 'missions' | 'gift' | 'settings';
 
@@ -690,7 +693,7 @@ export class Game {
         const canMove = venueNext !== undefined && save.day >= venueNext.day && save.coins >= venueNext.price;
         const canBuy = canMove || UPGRADES.some((u) => affordable(u, save.upgrades, save.day, save.coins));
         const hired = UPGRADES.filter((u) => u.group !== 'shop' && (save.upgrades[u.id] ?? 0) > 0);
-        const upcoming = [...UPGRADES, ...VENUES].filter((u) => u.day > save.day).sort((a, b) => a.day - b.day)[0];
+        const upcoming = unlocks().find((u) => u.day > save.day);
         const awning = awningById(save.awning);
         const stripes = h('div', { class: 'awning' });
         stripes.style.setProperty('--a', awning.a);
@@ -724,7 +727,7 @@ export class Game {
           h(
             'div',
             { class: 'bottom' },
-            upcoming ? h('p', { class: 'next-crew' }, t('nextCrew', t(upcoming.name), upcoming.day)) : null,
+            upcoming ? h('p', { class: 'next-crew' }, t('nextCrew', unlockName(upcoming), upcoming.day)) : null,
             event ? h('p', { class: 'event' }, t(EVENT_TEXT[event][1])) : null,
             open,
             night,
@@ -809,7 +812,7 @@ export class Game {
         }
         const fresh = advanced ? INGREDIENTS.filter((i) => unlockDay(i) === save.day) : [];
         const next = () => this.start(s.endless, won && !s.endless ? s.day + 1 : s.day);
-        const arrived = advanced ? UPGRADES.filter((u) => u.day > 1 && u.day === save.day) : [];
+        const arrived = advanced ? unlocks().flatMap((u) => (u.upgrade && u.day === save.day ? [{ ...u, upgrade: u.upgrade }] : [])) : [];
         const venueNext = nextVenue(save.venue);
         const newVenue = advanced && venueNext?.day === save.day ? venueNext : null;
         const canGrow =
@@ -835,7 +838,7 @@ export class Game {
               h('div', { class: 'unlock' }, art(person(u.face, 'happy')), h('b', {}, `${t('friendUp', regularName(u.face))} +${u.reward}`)),
             ),
             newVenue ? h('div', { class: 'unlock' }, h('b', {}, t('newVenue', t(newVenue.name)))) : null,
-            ...arrived.map((u) => h('div', { class: 'unlock' }, upgradeArt(u.id), h('b', {}, t('newCrew', t(u.name))))),
+            ...arrived.map((u) => h('div', { class: 'unlock' }, upgradeArt(u.upgrade.id), h('b', {}, t('newCrew', unlockName(u))))),
           ),
           h(
             'div',
@@ -901,9 +904,10 @@ export class Game {
         const card = (u: Upgrade) => {
           const level = save.upgrades[u.id] ?? 0;
           const price = u.prices[level];
-          const locked = save.day < u.day;
+          const opens = u.days[level];
+          const locked = opens !== undefined && save.day < opens;
           const buy = this.button(
-            locked ? t('opensDay', u.day) : price === undefined ? t('max') : String(price),
+            locked ? t('opensDay', opens) : price === undefined ? t('max') : String(price),
             () => {
               if (buyUpgrade(save, u.id)) refresh();
             },
