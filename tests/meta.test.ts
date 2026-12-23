@@ -1,3 +1,4 @@
+import { addFriends, claimAchievement, claimChest } from '../src/meta/goals';
 import { describe, expect, it } from 'vitest';
 import { VENUES, perksFor } from '../src/meta/catalog';
 import { applyShift, buyOrSelectAwning, buyUpgrade, claimGift, claimMission, fillMissions, giftState, moveVenue } from '../src/meta/progress';
@@ -5,7 +6,7 @@ import { defaultSave, parseSave } from '../src/meta/save';
 import { shouldShowInterstitial, type AdContext } from '../src/services/adPolicy';
 import { grantProduct } from '../src/services/iap';
 
-const shift = { earned: 300, served: 16, fastServes: 3, fevers: 1, won: true, endless: false, today: '2026-12-22' };
+const shift = { earned: 300, served: 16, fastServes: 3, fevers: 1, won: true, endless: false, today: '2026-12-22', day: 1, crispy: 0 };
 
 describe('ilerleme', () => {
   it('kazanılan gün jetonu, günü ve görevleri ilerletir', () => {
@@ -81,5 +82,42 @@ describe('mekân', () => {
     expect(moveVenue(save)).toBe(false);
     expect(perksFor({}, 3).tipBonus).toBeGreaterThan(perksFor({}, 1).tipBonus);
     expect(parseSave(JSON.stringify(save)).venue).toBe(1);
+  });
+});
+
+describe('yıldız, sandık, müdavim, başarım', () => {
+  it('eski günü tekrar oynamak günü ilerletmez', () => {
+    const save = defaultSave();
+    save.day = 5;
+    applyShift(save, { ...shift, day: 2 });
+    expect(save.day).toBe(5);
+    applyShift(save, { ...shift, day: 5 });
+    expect(save.day).toBe(6);
+    expect(save.stats.served).toBe(32);
+  });
+
+  it('sandık yıldız yetince bir kez açılır', () => {
+    const save = defaultSave();
+    save.stars = { 1: 3, 2: 3 };
+    expect(claimChest(save)).toBe(0);
+    save.stars[3] = 3;
+    expect(claimChest(save)).toBe(150);
+    expect(claimChest(save)).toBe(0);
+  });
+
+  it('dostluk seviyesi ödülü bir kez verir', () => {
+    const save = defaultSave();
+    expect(addFriends(save, { kedi: 5 })).toEqual([]);
+    expect(addFriends(save, { kedi: 30 }).map((u) => u.level)).toEqual([1, 2]);
+    expect(save.coins).toBe(210);
+    expect(addFriends(save, { kedi: 1 })).toEqual([]);
+  });
+
+  it('başarım basamak basamak alınır', () => {
+    const save = defaultSave();
+    save.stats = { served: 60 };
+    expect(claimAchievement(save, 'served')).toBe(true);
+    expect(claimAchievement(save, 'served')).toBe(false);
+    expect(parseSave(JSON.stringify(save)).achieved.served).toBe(1);
   });
 });

@@ -19,6 +19,8 @@ export const TUNING = {
   /** Piştikten sonra yanmadan önceki süre. */
   grillWindow: 7,
   grillBonus: 1.4,
+  /** Ekmek arası isteyenlerin oranı. */
+  loafShare: 0.3,
 };
 
 /** Kuralı değiştiren özel günler. */
@@ -30,11 +32,13 @@ export function dayEvent(day: number): DayEvent | null {
   return null;
 }
 
-export const INGREDIENTS = ['et', 'domates', 'sogan', 'patates', 'tursu', 'sos', 'ayran', 'biber'] as const;
+export const INGREDIENTS = ['ekmek', 'et', 'domates', 'sogan', 'patates', 'tursu', 'sos', 'ayran', 'biber'] as const;
 export type Ingredient = (typeof INGREDIENTS)[number];
+/** Tezgâhtaki düğmeler. */
+export const FILLINGS = INGREDIENTS.filter((i) => i !== 'ekmek');
 
 const UNLOCK_DAY: Record<Ingredient, number> = {
-  et: 1, domates: 1, sogan: 1, patates: 2, tursu: 3, sos: 4, ayran: 6, biber: 8,
+  ekmek: 7, et: 1, domates: 1, sogan: 1, patates: 2, tursu: 3, sos: 4, ayran: 6, biber: 8,
 };
 
 export function unlockDay(i: Ingredient): number {
@@ -51,7 +55,8 @@ export interface DayPlan {
 
 export function dayPlan(day: number): DayPlan {
   return {
-    ingredients: INGREDIENTS.filter((i) => UNLOCK_DAY[i] <= day),
+    // Ekmek arası malzeme değil, sarma biçimi: ayrı seçilir.
+    ingredients: FILLINGS.filter((i) => UNLOCK_DAY[i] <= day),
     customers: Math.min(14, 8 + Math.floor(day / 2)) + (dayEvent(day) === 'mac' ? 2 : 0),
     minItems: 2,
     maxItems: Math.min(5, 3 + Math.floor(day / 5)),

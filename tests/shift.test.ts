@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { botMove } from '../src/core/bot';
 import { TUNING, dayEvent, dayPlan } from '../src/core/config';
 import { perksFor } from '../src/meta/catalog';
+import { goalsFor, metGoals } from '../src/meta/goals';
 import {
-  NO_PERKS, addItem, createShift, grillState, itemCount, revive, serve, stars, step, tapGrill, trash, useBooster,
+  NO_PERKS, addItem, createShift, grillState, itemCount, revive, serve, step, tapGrill, trash, useBooster,
   type Shift,
 } from '../src/core/shift';
 
@@ -49,7 +50,7 @@ describe('mesai', () => {
     const s = createShift(8, 1);
     play(s, 6);
     expect(s.won).toBe(false);
-    expect(stars(s)).toBe(0);
+    expect(metGoals(s)).toEqual([false, false, false]);
     expect(revive(s)).toBe(true);
     expect(s.hearts).toBe(2);
     play(s, 6);
@@ -187,5 +188,30 @@ describe('ekip ve ekipman', () => {
     const s = createShift(1, 7, ALL, true);
     play(s, 0.7, 3000);
     expect(s.over).toBe(true);
+  });
+});
+
+describe('ekmek arası ve hedefler', () => {
+  it('ekmek aç/kapa çalışır, 7. günden önce yoktur', () => {
+    expect(addItem(createShift(6, 1), 'ekmek')).toEqual([]);
+    const s = createShift(7, 1);
+    addItem(s, 'ekmek');
+    expect(s.build.ekmek).toBe(1);
+    addItem(s, 'ekmek');
+    expect(s.build.ekmek).toBeUndefined();
+  });
+
+  it('7. günün ilk müşterisi ekmek arası ister', () => {
+    const s = createShift(7, 5);
+    waitForCustomer(s);
+    expect(s.slots.find(Boolean)!.order.ekmek).toBe(1);
+  });
+
+  it('hatasız gün üç yıldız getirir', () => {
+    const s = createShift(4, 2);
+    play(s, 0.4);
+    expect(goalsFor(4)).toHaveLength(3);
+    expect(metGoals(s)).toEqual([true, true, true]);
+    expect(Object.values(s.faces).reduce((a, b) => a + b, 0)).toBe(s.served);
   });
 });

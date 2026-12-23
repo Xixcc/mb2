@@ -1,7 +1,9 @@
 import { App as NativeApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { botMove } from './core/bot';
-import { INGREDIENTS, TUNING, dayEvent, dayPlan, unlockDay, type DayEvent, type Ingredient } from './core/config';
+import {
+  FILLINGS, INGREDIENTS, TUNING, dayEvent, dayPlan, unlockDay, type DayEvent, type Ingredient,
+} from './core/config';
 import { seedFromString } from './core/rng';
 import {
   addItem,
@@ -11,7 +13,6 @@ import {
   matchingSlot,
   revive,
   serve,
-  stars,
   step,
   tapGrill,
   trash,
@@ -25,6 +26,10 @@ import {
   AWNINGS, BOOSTERS, UPGRADES, VENUES, affordable, awningById, nextVenue, perksFor, venueAt, type Upgrade,
 } from './meta/catalog';
 import { t, type TextKey } from './meta/i18n';
+import {
+  ACHIEVEMENTS, CHEST_STARS, FRIEND_LEVELS, REGULARS, achievementState, addFriends, chestReady, chestReward,
+  claimAchievement, claimChest, friendLevel, goalsFor, metGoals, totalStars, type FriendUp, type Goal,
+} from './meta/goals';
 import {
   GIFT_REWARDS,
   addBooster,
@@ -59,7 +64,16 @@ function upgradeArt(id: Upgrade['id']): HTMLElement {
   return h('span', { class: 'who' }, el as unknown as HTMLElement | null);
 }
 
-type Screen = 'home' | 'play' | 'pause' | 'revive' | 'end' | 'shop' | 'missions' | 'gift' | 'settings';
+const GOAL_TEXT: Record<Goal['id'], TextKey> = {
+  finish: 'gFinish', noLoss: 'gNoLoss', fast: 'gFast', clean: 'gClean', crispy: 'gCrispy',
+};
+const goalText = (g: Goal): string => t(GOAL_TEXT[g.id], g.target);
+
+const FACE_KEY = (face: Face) => (face[0].toUpperCase() + face.slice(1)) as Capitalize<Face>;
+const regularName = (face: Face): string => t(`r${FACE_KEY(face)}`);
+const regularLine = (face: Face, level: number): string => t(`s${FACE_KEY(face)}${level as 1 | 2 | 3}`);
+
+type Screen = 'home' | 'play' | 'pause' | 'revive' | 'end' | 'shop' | 'map' | 'book' | 'missions' | 'gift' | 'settings';
 
 const PRODUCT_LABELS: Record<ProductId, () => string> = {
   remove_ads: () => t('removeAds'),
@@ -103,7 +117,8 @@ export class Game {
   private lastAdAt = performance.now();
   private watchedRewarded = false;
   private busy = false;
-  private result = { newBest: false, doubled: false };
+  private result: { newBest: boolean; doubled: boolean; advanced: boolean; met: boolean[]; ups: FriendUp[] } =
+    { newBest: false, doubled: false, advanced: false, met: [], ups: [] };
   private autoplay = import.meta.env.DEV && new URLSearchParams(location.search).has('autoplay');
   private autoWait = 0;
   private timeScale = 1;
@@ -163,15 +178,18 @@ export class Game {
 
   // ---- oyun döngüsü ----
 
-  private start(night: boolean): void {
+  private start(night: boolean, day = this.save.day): void {
     const seed = night ? seedFromString(dayKey()) : Date.now() | 0;
-    this.shift = createShift(this.save.day, seed, perksFor(this.save.upgrades, this.save.venue), night);
+    this.shift = createShift(day, seed, perksFor(this.save.upgrades, this.save.venue), night);
     this.watchedRewarded = false;
     this.stage = null;
     this.show('play');
-    const event = night ? null : dayEvent(this.save.day);
+    if (night) return;
+    const event = dayEvent(day);
     if (event) this.banner(t(EVENT_TEXT[event][0]), 'fever');
-    else if (!night && this.save.day === TUNING.grillFromDay) this.toast(t('grillNew'));
+    else this.banner(`★ ${goalText(goalsFor(day)[2])}`, 'goal');
+    if (day === TUNING.grillFromDay) this.toast(t('grillNew'));
+    else if (day === unlockDay('ekmek')) this.toast(t('loafNew'));
   }
 
   private frame = (now: number): void => {
@@ -258,7 +276,10 @@ export class Game {
 
   private finishShift(): void {
     const s = this.shift!;
+    const dayBefore = this.save.day;
     const applied = applyShift(this.save, {
+      day: s.day,
+      crispy: s.crispy,
       earned: s.earned,
       served: s.served,
       fastServes: s.fastServes,
@@ -267,7 +288,11 @@ export class Game {
       endless: s.endless,
       today: dayKey(),
     });
-    this.result = { ...applied, doubled: false };
+    const met = s.endless ? [] : metGoals(s);
+    const count = met.filter(Boolean).length;
+    if (count > (this.save.stars[s.day] ?? 0)) this.save.stars = { ...this.save.stars, [s.day]: count };
+    const ups = addFriends(this.save, s.faces);
+    this.result = { ...applied, doubled: false, advanced: this.save.day > dayBefore, met, ups };
     this.shiftsSinceAd++;
     this.persist();
     this.show('end');
@@ -338,7 +363,7 @@ export class Game {
     const pad = h(
       'div',
       { class: 'pad' },
-      ...INGREDIENTS.map((item) => {
+      ...FILLINGS.map((item) => {
         const unlocked = open.includes(item);
         const b = this.tapButton(`item ${unlocked ? '' : 'locked'}`, () => this.act((x) => addItem(x, item)));
         b.append(food(item), h('span', {}, unlocked ? t(item) : `${t('day')} ${unlockDay(item)}`));
@@ -349,6 +374,14 @@ export class Game {
     );
     const bin = this.tapButton('bin', () => this.act(trash));
     bin.append(icon('trash'));
+    const side = h('div', { class: 'side' });
+    if (s.endless || s.day >= unlockDay('ekmek')) {
+      const loaf = this.tapButton('loaf', () => this.act((x) => addItem(x, 'ekmek')));
+      loaf.append(food('ekmek'));
+      buttons.set('ekmek', loaf);
+      side.append(loaf);
+    }
+    side.append(bin);
     const serveButton = this.tapButton('serve', () => this.act(serve));
     serveButton.textContent = t('serve');
 
@@ -389,7 +422,7 @@ export class Game {
       h('div', { class: 'topbar' }, pause, h('div', { class: 'mid' }, hearts, left), h('div', { class: 'pill' }, icon('coin') as unknown as HTMLElement, coins)),
       stripes,
       h('div', { class: 'street' }, ...seats.map((x) => x.root), banner, h('div', { class: 'crew' }, ...Object.values(crew))),
-      h('div', { class: 'counter' }, spitButton, bread, bin),
+      h('div', { class: 'counter' }, spitButton, bread, side),
       h('div', { class: 'extras' }, ...grills.map((g) => g.button), boosters.cay, boosters.cirak),
       pad,
       serveButton,
@@ -412,13 +445,15 @@ export class Game {
     if (!this.stage || !this.shift) return;
     const items: Node[] = [];
     let index = 0;
-    for (const item of INGREDIENTS) {
+    this.stage.bread.classList.toggle('loaf-bread', Boolean(this.shift.build.ekmek));
+    const count = itemCount(this.shift.build) - (this.shift.build.ekmek ?? 0);
+    for (const item of FILLINGS) {
       for (let n = 0; n < (this.shift.build[item] ?? 0); n++, index++) {
         const el = food(item, 'topping');
         const col = index % 4;
         const row = Math.floor(index / 4);
         el.style.left = `${8 + col * 21}%`;
-        el.style.top = `${index < 4 && itemCount(this.shift.build) <= 4 ? 24 : 6 + row * 44}%`;
+        el.style.top = `${index < 4 && count <= 4 ? 24 : 6 + row * 44}%`;
         el.style.setProperty('--r', `${((index * 47) % 30) - 15}deg`);
         items.push(el);
       }
@@ -643,7 +678,14 @@ export class Game {
     switch (screen) {
       case 'home': {
         const gift = giftState(save).available;
-        const claimable = save.missions.some((m) => m.progress >= m.target);
+        const claimable =
+          save.missions.some((m) => m.progress >= m.target) ||
+          ACHIEVEMENTS.some((a) => {
+            const x = achievementState(save, a);
+            return x.target !== undefined && x.value >= x.target;
+          });
+        const gear = this.button('', () => this.show('settings'), 'round');
+        gear.append(icon('gear'));
         const venueNext = nextVenue(save.venue);
         const canMove = venueNext !== undefined && save.day >= venueNext.day && save.coins >= venueNext.price;
         const canBuy = canMove || UPGRADES.some((u) => affordable(u, save.upgrades, save.day, save.coins));
@@ -667,7 +709,7 @@ export class Game {
         );
         night.prepend(icon('moon'));
         return [
-          h('div', { class: 'topbar' }, h('div', { class: 'pill' }, art(icon('star')), t('best', save.nightBest)), wallet()),
+          h('div', { class: 'topbar' }, gear, h('div', { class: 'pill' }, art(icon('star')), `${totalStars(save)}`), wallet()),
           h('div', { class: 'sign' }, h('h1', {}, 'DÜRÜMCÜ'), h('p', {}, t(venueAt(save.venue).name))),
           stripes,
           h(
@@ -690,9 +732,10 @@ export class Game {
               'nav',
               {},
               tile('shop', 'dukkan', 'shop', canBuy),
+              tile('map', 'map', 'map', chestReady(save)),
+              tile('book', 'book', 'book', false),
               tile('list', 'missions', 'missions', claimable),
               tile('gift', 'gift', 'gift', gift),
-              tile('gear', 'settings', 'settings', false),
             ),
           ),
         ];
@@ -704,6 +747,9 @@ export class Game {
             'div',
             { class: 'modal' },
             h('h2', {}, t('paused')),
+            this.shift!.endless
+              ? null
+              : h('ul', { class: 'goals' }, ...goalsFor(this.shift!.day).map((g) => h('li', {}, `★ ${goalText(g)}`))),
             this.button(t('resume'), () => this.show('play'), 'green huge'),
             this.button(
               t('quit'),
@@ -753,18 +799,19 @@ export class Game {
         const s = this.shift!;
         const won = s.won;
         const title = s.endless ? t(this.result.newBest ? 'newBest' : 'nightOver') : t(won ? 'dayDone' : 'dayFail');
+        const { met, ups, advanced } = this.result;
         const starRow = h('div', { class: 'stars' });
         for (let i = 0; i < 3; i++) {
           const star = icon('star');
-          if (i >= stars(s)) star.classList.add('lost');
+          if (i >= met.filter(Boolean).length) star.classList.add('lost');
           star.style.animationDelay = `${0.25 + i * 0.25}s`;
           starRow.append(star);
         }
-        const fresh = !s.endless && won ? INGREDIENTS.filter((i) => unlockDay(i) === save.day) : [];
-        const next = () => this.start(s.endless);
-        const arrived = !s.endless && won ? UPGRADES.filter((u) => u.day > 1 && u.day === save.day) : [];
+        const fresh = advanced ? INGREDIENTS.filter((i) => unlockDay(i) === save.day) : [];
+        const next = () => this.start(s.endless, won && !s.endless ? s.day + 1 : s.day);
+        const arrived = advanced ? UPGRADES.filter((u) => u.day > 1 && u.day === save.day) : [];
         const venueNext = nextVenue(save.venue);
-        const newVenue = !s.endless && won && venueNext?.day === save.day ? venueNext : null;
+        const newVenue = advanced && venueNext?.day === save.day ? venueNext : null;
         const canGrow =
           (venueNext !== undefined && save.day >= venueNext.day && save.coins >= venueNext.price) ||
           UPGRADES.some((u) => u.group !== 'shop' && affordable(u, save.upgrades, save.day, save.coins));
@@ -776,11 +823,17 @@ export class Game {
             h('h2', {}, title),
             s.endless ? null : starRow,
             art(person(won ? 'teyze' : 'usta', won || this.result.newBest ? 'happy' : 'ok')),
+            s.endless
+              ? null
+              : h('ul', { class: 'goals' }, ...goalsFor(s.day).map((g, i) => h('li', { class: met[i] ? 'met' : '' }, `${met[i] ? '✓' : '○'} ${goalText(g)}`))),
             h('p', {}, t('served', s.served)),
             h('div', { class: 'earned' }, art(icon('coin')), `+${this.result.doubled ? s.earned * 2 : s.earned}`),
             fresh.length
               ? h('div', { class: 'unlock' }, h('b', {}, t('newItem')), ...fresh.map((i) => art(food(i))))
               : null,
+            ...ups.map((u) =>
+              h('div', { class: 'unlock' }, art(person(u.face, 'happy')), h('b', {}, `${t('friendUp', regularName(u.face))} +${u.reward}`)),
+            ),
             newVenue ? h('div', { class: 'unlock' }, h('b', {}, t('newVenue', t(newVenue.name)))) : null,
             ...arrived.map((u) => h('div', { class: 'unlock' }, upgradeArt(u.id), h('b', {}, t('newCrew', t(u.name))))),
           ),
@@ -947,11 +1000,78 @@ export class Game {
         );
       }
 
+      case 'map': {
+        const have = totalStars(save);
+        const need = (save.chests + 1) * CHEST_STARS;
+        const chestButton = this.button(
+          String(chestReward(save.chests)),
+          () => {
+            if (claimChest(save)) refresh();
+          },
+          'orange small',
+          !chestReady(save),
+        );
+        chestButton.prepend(icon('coin'));
+        const chestFill = h('i');
+        chestFill.style.width = `${Math.min(100, ((have - save.chests * CHEST_STARS) / CHEST_STARS) * 100)}%`;
+        const chest = h(
+          'div',
+          { class: 'row' },
+          art(icon('gift')),
+          h('div', {}, h('b', {}, t('chest')), h('div', { class: 'meter' }, chestFill), h('small', {}, t('chestNeed', have, need))),
+          chestButton,
+        );
+        const blocks: HTMLElement[] = [];
+        for (let block = Math.floor((save.day - 1) / 10); block >= 0; block--) {
+          const name = t(`d${(block % 5) as 0 | 1 | 2 | 3 | 4}`);
+          const days = Array.from({ length: 10 }, (_, i) => {
+            const day = block * 10 + i + 1;
+            const locked = day > save.day;
+            const got = save.stars[day] ?? 0;
+            const b = this.button(
+              '',
+              () => this.start(false, day),
+              `day-node ${day === save.day ? 'current' : ''} ${dayEvent(day) ?? ''}`,
+              locked,
+            );
+            b.append(h('b', {}, String(day)), h('small', {}, locked ? '·' : '★'.repeat(got) + '☆'.repeat(3 - got)));
+            return b;
+          });
+          blocks.push(h('h3', {}, block >= 5 ? `${name} ${Math.floor(block / 5) + 1}` : name), h('div', { class: 'days' }, ...days));
+        }
+        return panel('map', chest, ...blocks);
+      }
+
+      case 'book':
+        return panel(
+          'book',
+          ...REGULARS.map((face) => {
+            const serves = save.friends[face] ?? 0;
+            const level = friendLevel(serves);
+            const next = FRIEND_LEVELS[level];
+            const fill = h('i');
+            fill.style.width = `${next ? (serves / next.serves) * 100 : 100}%`;
+            return h(
+              'div',
+              { class: `row regular ${serves ? '' : 'locked'}` },
+              h('span', { class: 'who' }, art(person(face, 'happy'))),
+              h(
+                'div',
+                {},
+                h('b', {}, `${serves ? regularName(face) : '???'} ${'❤'.repeat(level)}`),
+                h('small', {}, serves ? (level ? `“${regularLine(face, level)}”` : '…') : t('unknown')),
+                h('div', { class: 'meter' }, fill),
+                h('small', {}, next ? `${serves}/${next.serves}` : String(serves)),
+              ),
+            );
+          }),
+        );
+
       case 'missions': {
         const keys = { serve: 'mServe', fast: 'mFast', fever: 'mFever', day: 'mDay', coin: 'mCoin' } as const;
         return panel(
           'missions',
-          ...save.missions.map((m, i) => {
+          ...[...save.missions.map((m, i) => {
             const fill = h('i');
             fill.style.width = `${(m.progress / m.target) * 100}%`;
             const claim = this.button(
@@ -967,6 +1087,28 @@ export class Game {
               'div',
               { class: 'row' },
               h('div', {}, h('b', {}, t(keys[m.kind], m.target)), h('div', { class: 'meter' }, fill), h('small', {}, `${m.progress}/${m.target}`)),
+              claim,
+            );
+          })],
+          h('h3', {}, t('achievements')),
+          ...ACHIEVEMENTS.map((a) => {
+            const x = achievementState(save, a);
+            const fill = h('i');
+            fill.style.width = `${x.target ? Math.min(100, (x.value / x.target) * 100) : 100}%`;
+            const claim = this.button(
+              x.target === undefined ? t('max') : String(x.reward),
+              () => {
+                if (claimAchievement(save, a.id)) refresh();
+              },
+              'green small',
+              x.target === undefined || x.value < x.target,
+            );
+            if (x.target !== undefined) claim.prepend(icon('coin'));
+            const goal = x.target ?? a.tiers[a.tiers.length - 1];
+            return h(
+              'div',
+              { class: 'row' },
+              h('div', {}, h('b', {}, t(a.name, goal)), h('div', { class: 'meter' }, fill), h('small', {}, `${Math.min(x.value, goal)}/${goal}`)),
               claim,
             );
           }),

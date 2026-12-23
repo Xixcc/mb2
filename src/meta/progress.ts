@@ -8,6 +8,8 @@ export interface ShiftSummary {
   fevers: number;
   won: boolean;
   endless: boolean;
+  day: number;
+  crispy: number;
   today: string;
 }
 
@@ -52,7 +54,13 @@ export function applyShift(save: SaveData, shift: ShiftSummary): { newBest: bool
       save.nightToday = 0;
     }
     save.nightToday = Math.max(save.nightToday, shift.earned);
-  } else if (shift.won) save.day++;
+  } else if (shift.won && shift.day >= save.day) save.day++;
+
+  const stats = { ...save.stats };
+  for (const [key, gain] of Object.entries({ served: shift.served, fast: shift.fastServes, fever: shift.fevers, crispy: shift.crispy })) {
+    stats[key] = (stats[key] ?? 0) + gain;
+  }
+  save.stats = stats;
 
   for (const m of save.missions) {
     const gain = {

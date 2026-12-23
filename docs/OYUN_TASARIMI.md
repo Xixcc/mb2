@@ -68,6 +68,18 @@ Sırayla taşınılır; her aşamada sahne, tezgâh ve ana ekran değişir.
 | Dükkân | 9 | 1800 | +%45 | +%10 |
 | Restoran | 15 | 4500 | +%80 | +%15 |
 
+## Yıldızlar ve harita
+Her günün üç hedefi: günü bitir, kimseyi kaçırma ve güne göre değişen bir hedef (jet servis, hatasız sipariş ya da çıtır dürüm). Haritadan eski günler tekrar oynanır; gün ilerlemez, yıldız ve jeton kazanılır. Her 9 yıldız bir sandık açar (150, 200, 250... jeton).
+
+## Müdavimler
+Yedi yüzün her biri adı olan bir müdavim. 8, 30 ve 80 serviste dostluk artar: jeton (60, 150, 400) ve yeni bir replik.
+
+## Ekmek arası (7. günden itibaren)
+Müşterilerin yaklaşık %30'u dürüm yerine ekmek ister; tezgâhtaki ekmek düğmesi aç/kapa çalışır.
+
+## Başarımlar
+Görevler ekranında; servis, jet servis, çıtır, usta modu, yıldız, ekip ve mekân basamakları.
+
 ## Zorluk eğrisi
 Aşağıdaki oranlar ekipsiz oyun içindir.
 

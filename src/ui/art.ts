@@ -6,6 +6,7 @@ const INK = '#2d1b33';
 const S = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
 
 const FOOD: Record<Ingredient, string> = {
+  ekmek: `<path d="M4 27q2-15 20-15t20 15q1 9-6 10H10q-7-1-6-10z" fill="#e3a85a" stroke="#2d1b33" stroke-width="3" stroke-linejoin="round"/><path d="M15 17l4 8M24 16l4 8M33 18l3 7" stroke="#a86a2c" stroke-width="3" stroke-linecap="round" fill="none"/>`,
   et: `<g ${S} fill="#a8552e"><path d="M7 30q2-14 16-16 10 0 8 8-2 12-16 14-9 0-8-6z"/><path d="M19 37q3-13 16-15 9 1 6 10-4 10-15 10-7-1-7-5z" fill="#c26a37"/></g><path d="M13 27q6-7 13-8M26 36q5-7 10-8" stroke="#7a3818" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   domates: `<circle cx="24" cy="24" r="17" fill="#ff5449" ${S}/><circle cx="24" cy="24" r="11" fill="#ff8a7a"/><path d="M24 14v20M14 24h20" stroke="#ff5449" stroke-width="3"/><g fill="#ffe08a"><circle cx="19" cy="19" r="2"/><circle cx="29" cy="19" r="2"/><circle cx="19" cy="29" r="2"/><circle cx="29" cy="29" r="2"/></g>`,
   sogan: `<g fill="none"><circle cx="20" cy="22" r="13" stroke="${INK}" stroke-width="8"/><circle cx="20" cy="22" r="13" stroke="#c979d9" stroke-width="4"/><circle cx="30" cy="29" r="11" stroke="${INK}" stroke-width="8"/><circle cx="30" cy="29" r="11" stroke="#e5b2ee" stroke-width="4"/></g>`,
@@ -117,6 +118,8 @@ export function spit(): SVGElement {
 }
 
 const ICONS = {
+  map: `<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z" fill="#8fe0a0" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 3v16M15 5v16" fill="none" stroke="${INK}" stroke-width="1.6"/>`,
+  book: `<path d="M5 3h13a1 1 0 011 1v16a1 1 0 01-1 1H6a2 2 0 01-2-2V5a2 2 0 011-2z" fill="#7fc4ff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 16c-6-3.500-3-9 0-6 3-3 6 2.500 0 6z" fill="#ff4d6d" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`,
   bolt: `<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffd44d" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,
   flame: `<path d="M12 2c1 5 7 7 7 13a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3 2-3 0-6 2-10z" fill="#ff7a1a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12c2 2 3 3 3 5a3 3 0 01-6 0c0-2 2-3 3-5z" fill="#ffd44d"/>`,
   tea: `<path d="M7 4h10c0 4-3 5-3 8s3 3 2 8H8c-1-5 2-5 2-8s-3-4-3-8z" fill="#e8613a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 4h10M4 21h16" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,

@@ -19,6 +19,15 @@ export interface SaveData {
   nightToday: number;
   shifts: number;
   upgrades: Record<string, number>;
+  /** Gün numarası -> en iyi yıldız sayısı. */
+  stars: Record<string, number>;
+  /** Açılan yıldız sandığı sayısı. */
+  chests: number;
+  /** Müdavim -> toplam servis. */
+  friends: Record<string, number>;
+  stats: Record<string, number>;
+  /** Başarım -> alınan basamak. */
+  achieved: Record<string, number>;
   boosters: Record<string, number>;
   owned: string[];
   awning: string;
@@ -43,6 +52,11 @@ export function defaultSave(): SaveData {
     nightToday: 0,
     shifts: 0,
     upgrades: {},
+    stars: {},
+    chests: 0,
+    friends: {},
+    stats: {},
+    achieved: {},
     boosters: { cay: 2, cirak: 1 },
     owned: ['kirmizi'],
     awning: 'kirmizi',

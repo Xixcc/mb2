@@ -321,3 +321,33 @@ h3 { color: #ffce3a; font-size: 18px; }
 .venue-art[data-v='0'] { background-color: #1d2350; }
 .tick { font-size: 26px; color: #2f9d46; min-width: 40px; text-align: center; }
 @media (max-height: 680px) { .front { display: none; } }
+
+/* Harita, defter, hedefler */
+.side { display: flex; flex-direction: column; justify-content: center; gap: 6px; height: 100%; flex-shrink: 0; }
+.side .bin { flex: 0 1 46px; }
+.side .loaf { flex: 1 1 0; min-height: 0; width: 46px; padding: 2px; }
+.loaf .food { width: 34px; height: 100%; }
+.loaf.hint { animation: throb .5s ease-in-out infinite; }
+.bread.loaf-bread { border-radius: 40% 40% 22px 22px; background: radial-gradient(circle at 25% 25%, #f7cf8a 0 8px, transparent 9px), radial-gradient(circle at 60% 18%, #f7cf8a 0 6px, transparent 7px), #e3a85a; }
+.goals { list-style: none; font-size: 14px; text-align: left; align-self: center; line-height: 1.5; }
+.goals li.met { color: #24803a; font-weight: 700; }
+.banner.goal { color: #ffe58a; font-size: 22px; animation: shout 2.6s forwards; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex-shrink: 0; }
+.day-node { flex-direction: column; gap: 0; padding: 4px 0 6px; min-height: 56px; }
+.day-node small { font-size: 12px; color: #c98a00; letter-spacing: -1px; }
+.day-node.current { --face: #6ee05f; --edge: #35a83a; }
+.day-node.mac { --face: #ffd9a8; }
+.day-node.teftis { --face: #d8ccff; }
+.day-node.current.mac, .day-node.current.teftis { --face: #6ee05f; }
+.row > .icon { width: 40px; height: 40px; flex: 0 0 40px; }
+.row > .icon + div { flex: 1; }
+.row.regular .who + div { flex: 1; }
+nav .tile { min-width: 0; font-size: 12px; padding-left: 0; padding-right: 0; }
+nav { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.banner.goal { top: 2px; bottom: auto; font-size: 17px; }
+@media (max-height: 640px) {
+  .side { flex-direction: row; gap: 4px; }
+  .side .bin, .side .loaf { flex: 0 0 40px; width: 40px; height: 44px; min-height: 0; align-self: center; }
+  .loaf .food { width: 28px; height: 28px; }
+}
+.banner.goal { top: 30px; }

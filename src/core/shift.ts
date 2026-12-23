@@ -1,5 +1,5 @@
 /** Bir mesai: deterministik, DOM'suz oyun mantığı. */
-import { TUNING, dayEvent, dayPlan, type DayPlan, type Ingredient } from './config';
+import { TUNING, dayEvent, dayPlan, unlockDay, type DayPlan, type Ingredient } from './config';
 import { nextRandom } from './rng';
 
 export type Order = Partial<Record<Ingredient, number>>;
@@ -79,6 +79,13 @@ export interface Shift {
   combo: number;
   feverLeft: number;
   fevers: number;
+  crispy: number;
+  wrong: number;
+  lost: number;
+  /** Hangi müdavime kaç servis yapıldı. */
+  faces: Partial<Record<Face, number>>;
+  /** İlk ekmek arası müşteri geldi mi. */
+  loafShown: boolean;
   /** Çırağın üstünde çalıştığı müşteri. */
   helper: { id: number; t: number } | null;
   helperRest: number;
@@ -136,6 +143,11 @@ export function createShift(day: number, seed: number, perks: Perks = NO_PERKS, 
     combo: 0,
     feverLeft: 0,
     fevers: 0,
+    crispy: 0,
+    wrong: 0,
+    lost: 0,
+    faces: {},
+    loafShown: false,
     over: false,
     won: false,
     revived: false,
@@ -172,6 +184,11 @@ function makeCustomer(shift: Shift, plan: DayPlan): Customer {
         n++;
       } else if (itemCount(order) >= plan.ingredients.length + 1) break;
     }
+    const loafDay = shift.endless || shift.day >= unlockDay('ekmek');
+    if (loafDay && (!shift.loafShown || nextRandom(shift) < TUNING.loafShare)) {
+      shift.loafShown = true;
+      order.ekmek = 1;
+    }
   }
 
   let patience = (plan.patience + itemCount(order) * TUNING.patiencePerItem) * (1 + shift.perks.patienceBonus);
@@ -203,8 +220,13 @@ function payFor(shift: Shift, c: Customer, fast: boolean, crispy: boolean): numb
 
 export function addItem(shift: Shift, item: Ingredient): ShiftEvent[] {
   // Gece mesaisinde tezgâhın tamamı açık.
-  if (shift.over || (!shift.endless && !dayPlan(shift.day).ingredients.includes(item))) return [];
-  if (itemCount(shift.build) >= 7) return [];
+  if (shift.over || (!shift.endless && shift.day < unlockDay(item))) return [];
+  // Ekmek aç/kapa düğmesidir.
+  if (item === 'ekmek' && shift.build.ekmek) {
+    delete shift.build.ekmek;
+    return [{ type: 'add', item }];
+  }
+  if (itemCount(shift.build) >= 8) return [];
   shift.build[item] = (shift.build[item] ?? 0) + 1;
   return [{ type: 'add', item }];
 }
@@ -260,6 +282,8 @@ function deliver(shift: Shift, slot: number, crispy: boolean): ShiftEvent[] {
   const pay = payFor(shift, customer, fast, crispy);
   shift.earned += pay;
   shift.served++;
+  if (crispy) shift.crispy++;
+  shift.faces[customer.face] = (shift.faces[customer.face] ?? 0) + 1;
   if (fast) shift.fastServes++;
   shift.combo = fast ? shift.combo + 1 : 0;
   if (shift.endless) shift.day = 1 + Math.floor(shift.served / 5);
@@ -282,6 +306,7 @@ export function serve(shift: Shift): ShiftEvent[] {
   if (slot < 0) {
     shift.build = freshWrap(shift.perks);
     shift.combo = 0;
+    shift.wrong++;
     const events: ShiftEvent[] = [{ type: 'wrong' }];
     // Teftiş gününde hata can götürür.
     if (!shift.endless && dayEvent(shift.day) === 'teftis' && --shift.hearts <= 0) finish(shift, false, events);
@@ -395,6 +420,7 @@ export function step(shift: Shift, dt: number): ShiftEvent[] {
       if (shift.helper?.id !== c.id) c.patience -= dt * drain;
       if (c.patience <= 0) {
         shift.hearts--;
+        shift.lost++;
         shift.combo = 0;
         events.push({ type: 'left', slot, customer: c });
         if (shift.hearts <= 0) {
@@ -422,9 +448,4 @@ export function revive(shift: Shift): boolean {
   shift.grill.fill(null);
   for (const c of shift.slots) if (c) c.patience = c.maxPatience;
   return true;
-}
-
-export function stars(shift: Shift): number {
-  if (!shift.won) return 0;
-  return Math.max(1, 3 - (shift.maxHearts - shift.hearts));
 }

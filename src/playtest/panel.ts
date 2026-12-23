@@ -42,6 +42,12 @@ export function mountPanel(game: Game): void {
       button('8. güne atla (tüm malzeme)', () => setDay(8)),
       button('Maç Çıkışı günü (10)', () => setDay(10)),
       button('Teftiş günü (12)', () => setDay(12)),
+      button('Ekmek arası günü (7)', () => setDay(7)),
+      button('Yıldız + dostluk ver', () => {
+        api.save.stars = Object.fromEntries(Array.from({ length: api.save.day - 1 }, (_, i) => [i + 1, 3]));
+        api.save.friends = { teyze: 40, amca: 9, kedi: 85 };
+        api.refresh();
+      }),
       button('Sonraki mekâna taşın', () => {
         api.save.venue = (api.save.venue + 1) % 4;
         api.refresh();

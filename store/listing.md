@@ -14,7 +14,9 @@ Sıra uzuyor, usta! Teyze, amca, öğrenci, hatta mahallenin kedisi aç bekliyor
 - Çırak, çaycı ve ızgara ustası işe al
 - Seyyar arabadan büfeye, dükkâna ve restorana taşın
 - Maç çıkışı ve teftiş günleri, bitmeyen gece mesaisi
-- Günlük hediye ve görevler
+- Her günde 3 yıldız, mahalle haritası ve yıldız sandıkları
+- Müdavimlerle dost ol, hikâyelerini aç
+- Günlük hediye, görevler ve başarımlar
 
 Reklam ve uygulama içi satın alma içerir.
 
@@ -32,7 +34,9 @@ The queue is growing, chef! Read the order, tap the ingredients, roll the wrap a
 - Hire an apprentice, a tea server and a grill master
 - Move from a street cart to a kiosk, a shop and a restaurant
 - Match nights, inspections and an endless night shift
-- Daily gifts and missions
+- 3 stars every day, a neighbourhood map and star chests
+- Befriend the regulars and unlock their stories
+- Daily gifts, missions and achievements
 
 Contains ads and in-app purchases.
 
